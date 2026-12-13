@@ -24,65 +24,70 @@
 </section>
 
 <!-- 01 · 2026 SUMMARY & JOURNEY -->
-<section id="year" style="background: #F8F9F5; border-top: 1px solid #D5DACF; border-bottom: 1px solid #D5DACF">
+<section id="year" class="yr" data-mode="day" style="background: #F8F9F5; border-top: 1px solid #D5DACF; border-bottom: 1px solid #D5DACF">
 <div style="max-width: 1200px; margin: 0 auto; padding: 112px 24px; display: flex; flex-direction: column; gap: 56px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 16px; max-width: 640px">
-<span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #B23A15; letter-spacing: 0.08em; text-transform: uppercase">01 — The last 12 months</span>
-<h2 style="margin: 0; font-family: Geist, sans-serif; font-weight: 800; font-size: clamp(40px, 5vw, 68px); line-height: 1; letter-spacing: -0.03em">Implementing Odoo by day. Building products by night.</h2>
-<p style="margin: 0; font-size: 19px; color: #333D37">Two tracks ran side by side this year: putting Odoo to work inside real businesses, and building the tools that make the next rollout faster.</p>
+<span class="yr-eyebrow" style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #B23A15; letter-spacing: 0.08em; text-transform: uppercase">01 — The last 12 months</span>
+<h2 class="yr-h2" style="margin: 0; font-family: Geist, sans-serif; font-weight: 800; font-size: clamp(40px, 5vw, 68px); line-height: 1; letter-spacing: -0.03em">Implementing Odoo <span class="yr-w-day">by day.</span> Building products <span class="yr-w-night">by night.</span></h2>
+<p class="yr-p" style="margin: 0; font-size: 19px; color: #333D37">Two tracks ran side by side this year: putting Odoo to work inside real businesses, and building the tools that make the next rollout faster.</p>
+<div class="yr-switch" role="group" aria-label="Show the day or night track">
+<span class="yr-thumb" aria-hidden="true"></span>
+<button type="button" data-mode-btn="day" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>By day</button>
+<button type="button" data-mode-btn="night" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>By night</button>
 </div>
-<span aria-hidden="true" style="font-family: Geist, sans-serif; font-weight: 800; font-size: clamp(96px, 13vw, 190px); line-height: 0.8; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 2px #C9CFC2">2026</span>
+</div>
+<span class="yr-2026" aria-hidden="true" style="font-family: Geist, sans-serif; font-weight: 800; font-size: clamp(96px, 13vw, 190px); line-height: 0.8; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 2px #C9CFC2">2026</span>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px">
+<div class="yr-lanes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px">
 <!-- Lane: implementing -->
-<div style="background: #EEF0E9; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 8px">
+<div class="yr-lane" data-lane="day" style="background: #EEF0E9; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px">
 <span style="display: inline-flex; align-items: center; gap: 10px; font-family: Geist, sans-serif; font-weight: 800; font-size: 26px">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#18211C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"></path><path d="M3 12l9 4 9-4"></path><path d="M3 17l9 4 9-4"></path></svg>Implementing Odoo</span>
 <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #4A554E">client work</span>
 </div>
 <div style="display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 16px">
-<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span><span style="width: 2px; flex: 1; background: #C9CFC2"></span></div>
-<div style="padding-bottom: 28px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Real-estate operations on Odoo 18</span><span style="font-size: 15px; color: #3F4A43">Property and leasing addon for an Abu Dhabi real-estate group, shipped on odoo.sh through a staging-first review flow.</span></div>
-<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span><span style="width: 2px; flex: 1; background: #C9CFC2"></span></div>
-<div style="padding-bottom: 28px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Retail: legacy EPOS → Odoo</span><span style="font-size: 15px; color: #3F4A43">POS, Inventory and Accounting with a two-way WooCommerce sync, phased from sandbox proof of concept to go-live.</span></div>
-<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span><span style="width: 2px; flex: 1; background: #C9CFC2"></span></div>
-<div style="padding-bottom: 28px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Warehouses, manufacturing, finance</span><span style="font-size: 15px; color: #3F4A43">Multi-warehouse replenishment, manufacturing date logic and batch-safe accounting actions for live clients.</span></div>
-<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span></div>
-<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Teams trained on QWeb</span><span style="font-size: 15px; color: #3F4A43">Led a class on building Odoo reports finance teams actually trust.</span></div>
+<div style="display: flex; flex-direction: column; align-items: center"><span class="yr-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span><span class="yr-line" style="width: 2px; flex: 1; background: #C9CFC2"></span></div>
+<div class="yr-item" style="--i: 0; padding-bottom: 28px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Real-estate operations on Odoo 18</span><span style="font-size: 15px; color: #3F4A43">Property and leasing addon for an Abu Dhabi real-estate group, shipped on odoo.sh through a staging-first review flow.</span></div>
+<div style="display: flex; flex-direction: column; align-items: center"><span class="yr-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span><span class="yr-line" style="width: 2px; flex: 1; background: #C9CFC2"></span></div>
+<div class="yr-item" style="--i: 1; padding-bottom: 28px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Retail: legacy EPOS → Odoo</span><span style="font-size: 15px; color: #3F4A43">POS, Inventory and Accounting with a two-way WooCommerce sync, phased from sandbox proof of concept to go-live.</span></div>
+<div style="display: flex; flex-direction: column; align-items: center"><span class="yr-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span><span class="yr-line" style="width: 2px; flex: 1; background: #C9CFC2"></span></div>
+<div class="yr-item" style="--i: 2; padding-bottom: 28px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Warehouses, manufacturing, finance</span><span style="font-size: 15px; color: #3F4A43">Multi-warehouse replenishment, manufacturing date logic and batch-safe accounting actions for live clients.</span></div>
+<div style="display: flex; flex-direction: column; align-items: center"><span class="yr-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #18211C; margin-top: 8px; flex: none"></span></div>
+<div class="yr-item" style="--i: 3; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 19px">Teams trained on QWeb</span><span style="font-size: 15px; color: #3F4A43">Led a class on building Odoo reports finance teams actually trust.</span></div>
 </div>
 </div>
 <!-- Lane: building -->
-<div style="background: #18211C; color: #EEF0E9; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 8px">
+<div class="yr-lane" data-lane="night" style="background: #18211C; color: #EEF0E9; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px">
 <span style="display: inline-flex; align-items: center; gap: 10px; font-family: Geist, sans-serif; font-weight: 800; font-size: 26px">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F08A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"></path></svg>Building</span>
 <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A9B3AB">my own products</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
-<div style="border: 1px solid #3A463F; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center"><span style="font-weight: 600; font-size: 19px">ESOIS: a multi-tenant business OS</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #18211C; background: #F08A64; padding: 3px 10px; border-radius: 999px">ARCHITECTING</span></div>
+<div class="yr-card" style="--i: 0; border: 1px solid #3A463F; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center"><span style="font-weight: 600; font-size: 19px">ESOIS: a multi-tenant business OS</span><span class="yr-pill" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #18211C; background: #F08A64; padding: 3px 10px; border-radius: 999px">ARCHITECTING</span></div>
 <span style="font-size: 15px; color: #C9D0C6">Nine Odoo modules behind a Next.js front end. A booking confirms only when a van, a driver and a crew are all truly free.</span>
 </div>
-<div style="border: 1px solid #3A463F; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center"><span style="font-weight: 600; font-size: 19px">Approval</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #18211C; background: #DDE3D6; padding: 3px 10px; border-radius: 999px">IN DEVELOPMENT</span></div>
+<div class="yr-card" style="--i: 1; border: 1px solid #3A463F; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center"><span style="font-weight: 600; font-size: 19px">Approval</span><span class="yr-pill" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #18211C; background: #DDE3D6; padding: 3px 10px; border-radius: 999px">IN DEVELOPMENT</span></div>
 <span style="font-size: 15px; color: #C9D0C6">A configurable approval engine for Appsgate’s Odoo products.</span>
 </div>
-<div style="border: 1px solid #3A463F; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center"><span style="font-weight: 600; font-size: 19px">HRGate data migration</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #18211C; background: #DDE3D6; padding: 3px 10px; border-radius: 999px">IN DEVELOPMENT</span></div>
+<div class="yr-card" style="--i: 2; border: 1px solid #3A463F; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center"><span style="font-weight: 600; font-size: 19px">HRGate data migration</span><span class="yr-pill" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #18211C; background: #DDE3D6; padding: 3px 10px; border-radius: 999px">IN DEVELOPMENT</span></div>
 <span style="font-size: 15px; color: #C9D0C6">Moving HR data into HRGate without the spreadsheet marathon.</span>
 </div>
 </div>
 </div>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); border-top: 1px solid #D5DACF; border-bottom: 1px solid #D5DACF">
-<div style="padding: 28px 24px 28px 0; display: flex; flex-direction: column; gap: 6px"><span style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">150+</span><span style="font-size: 14px; color: #4A554E">Odoo implementations</span></div>
-<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #D5DACF"><span style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">100+</span><span style="font-size: 14px; color: #4A554E">custom modules built</span></div>
-<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #D5DACF"><span style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">10+</span><span style="font-size: 14px; color: #4A554E">products built</span></div>
-<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #D5DACF"><span style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">100+</span><span style="font-size: 14px; color: #4A554E">people trained</span></div>
+<div class="yr-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); border-top: 1px solid #D5DACF; border-bottom: 1px solid #D5DACF">
+<div style="padding: 28px 24px 28px 0; display: flex; flex-direction: column; gap: 6px"><span class="yr-n" data-count="150" style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">150+</span><span class="yr-l" style="font-size: 14px; color: #4A554E">Odoo implementations</span></div>
+<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #D5DACF"><span class="yr-n" data-count="100" style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">100+</span><span class="yr-l" style="font-size: 14px; color: #4A554E">custom modules built</span></div>
+<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #D5DACF"><span class="yr-n" data-count="10" style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">10+</span><span class="yr-l" style="font-size: 14px; color: #4A554E">products built</span></div>
+<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #D5DACF"><span class="yr-n" data-count="100" style="font-family: Geist, sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.03em">100+</span><span class="yr-l" style="font-size: 14px; color: #4A554E">people trained</span></div>
 </div>
 </div>
 </section>

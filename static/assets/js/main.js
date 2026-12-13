@@ -55,3 +55,63 @@
     formPart.hidden = false;
   });
 })();
+
+// Home · 01 "The last 12 months": day / night switch, timeline draw, stat count-up.
+(function () {
+  var sec = document.querySelector('.yr');
+  if (!sec) return;
+  var btns = sec.querySelectorAll('[data-mode-btn]');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.getAttribute('data-mode-btn');
+      sec.setAttribute('data-mode', mode);
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+
+  // Clicking the dimmed lane switches to it.
+  sec.querySelectorAll('.yr-lane').forEach(function (lane) {
+    lane.addEventListener('click', function () {
+      var mode = lane.getAttribute('data-lane');
+      if (sec.getAttribute('data-mode') !== mode) sec.querySelector('[data-mode-btn="' + mode + '"]').click();
+    });
+  });
+
+  // Stagger: each timeline step (dot, line, text) waits for the one above it.
+  var STEP = 320;
+  sec.querySelectorAll('.yr-dot').forEach(function (el, i) { el.style.setProperty('--d', 150 + i * STEP); });
+  sec.querySelectorAll('.yr-line').forEach(function (el, i) { el.style.setProperty('--d', 200 + i * STEP); });
+  sec.querySelectorAll('.yr-item').forEach(function (el, i) { el.style.setProperty('--d', 120 + i * STEP); });
+  sec.querySelectorAll('.yr-pill').forEach(function (el, i) { el.style.setProperty('--p', i); });
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp() {
+    if (reduce) return;
+    sec.querySelectorAll('[data-count]').forEach(function (el, i) {
+      var end = +el.getAttribute('data-count'), start = null, dur = 1400, delay = i * 120;
+      el.textContent = '0+';
+      function tick(ts) {
+        if (start === null) start = ts + delay;
+        var p = Math.min(1, Math.max(0, (ts - start) / dur));
+        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + '+';
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  if (!('IntersectionObserver' in window)) { sec.classList.add('is-in'); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      sec.classList.add('is-in');
+      io.disconnect();
+    });
+  }, { threshold: 0.2 });
+  io.observe(sec);
+  var statsSeen = new IntersectionObserver(function (entries) {
+    if (entries[0].isIntersecting) { countUp(); statsSeen.disconnect(); }
+  }, { threshold: 0.6 });
+  var stats = sec.querySelector('.yr-stats');
+  if (stats) statsSeen.observe(stats);
+})();

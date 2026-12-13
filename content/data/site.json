@@ -27,5 +27,14 @@
     "CRM",
     "POS",
     "eCommerce"
-  ]
+  ],
+  "course": {
+    "title": "Odoo 20 Functional and Certification Course",
+    "short": "Odoo 20 Functional & Certification",
+    "platform": "Udemy",
+    "url": "https://www.udemy.com/course/odoo-20-functional-and-certification-course/?referralCode=40ED74DB1898A624EECE",
+    "coupon": "675BEEBBE5C16445BDE8",
+    "discount": "50% off",
+    "blurb": "Learn Odoo 20 the functional way and get ready for the official certification exam."
+  }
 }

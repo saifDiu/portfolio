@@ -394,3 +394,29 @@ a:hover .play { background: #D9481F; transform: scale(1.08); }
 .vbox-bar a { color: #F08A64; font-weight: 600; font-size: 14px; white-space: nowrap; }
 .vbox-close { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3A463F; background: #18211C; color: #EEF0E9; font-size: 22px; cursor: pointer; flex: none; }
 @keyframes vfade { from { opacity: 0; } }
+
+/* ---------- Course promo: global bar + home hero card ---------- */
+.promo-bar { position: relative; z-index: 2; background: #18211C; color: #EEF0E9; font-size: 14px; }
+.promo-off .promo-bar { display: none; }
+.promo-bar-in { max-width: 1200px; margin: 0 auto; padding: 10px 56px 10px 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; text-align: center; }
+.promo-bar a { color: #EEF0E9; text-decoration: none; }
+.promo-bar a:hover { color: #F08A64; }
+.promo-bar strong { font-weight: 700; }
+.promo-bar code { font-family: 'Geist Mono', monospace; font-size: 12px; background: #2A352F; border: 1px dashed #F08A64; color: #F08A64; padding: 2px 8px; border-radius: 6px; }
+.promo-new { flex: none; font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 500; color: #18211C; background: #F08A64; padding: 2px 8px; border-radius: 999px; }
+.promo-x { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #A9B3AB; font-size: 20px; cursor: pointer; }
+.promo-x:hover { background: #2A352F; color: #fff; }
+@media (max-width: 640px) { .promo-bar-in { justify-content: flex-start; text-align: left; font-size: 13px; } }
+
+.hero-course { margin-top: 44px; align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; padding: 14px 14px 14px 16px; border-radius: 22px; background: #F8F9F5; border: 1px solid #D5DACF; box-shadow: 0 24px 48px -36px rgba(24,33,28,.45); position: relative; z-index: 1; }
+.hero-course-ic { width: 48px; height: 48px; border-radius: 14px; background: #18211C; color: #F08A64; display: flex; align-items: center; justify-content: center; flex: none; }
+.hero-course-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; }
+.hero-course-k { font-family: 'Geist Mono', monospace; font-size: 11px; color: #B23A15; letter-spacing: .06em; }
+.hero-course-t { font-weight: 700; font-size: 18px; line-height: 1.25; letter-spacing: -0.01em; }
+.hero-course-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.coupon { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 8px 6px 14px; border-radius: 999px; border: 1.5px dashed #D9481F; background: #FBE8DF; color: #18211C; cursor: pointer; font: inherit; }
+.coupon-k { white-space: nowrap; font-family: 'Geist Mono', monospace; font-size: 10px; color: #8E2E10; letter-spacing: .06em; }
+.coupon-v { font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.coupon-c { font-size: 12px; font-weight: 600; background: #18211C; color: #EEF0E9; padding: 6px 10px; border-radius: 999px; }
+.coupon:hover .coupon-c { background: #D9481F; }
+@media (max-width: 640px) { .hero-course { align-self: stretch; } .hero-course-act, .hero-course-act > * { width: 100%; justify-content: center; } .coupon-v { font-size: 12px; } }

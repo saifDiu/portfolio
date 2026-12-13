@@ -64,6 +64,43 @@ CAL_ATTRS = (f'data-cal-link="{e(SITE["cal_link"])}" data-cal-namespace="30min" 
 ARROW = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>')
 URLS = []  # for sitemap
+COURSE = SITE.get("course")
+PROMO_KEY = (COURSE or {}).get("coupon") or (COURSE or {}).get("url", "")
+CAP = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+       'stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>')
+
+
+def course_url():
+    """Udemy link with the referral code and the coupon applied automatically."""
+    if not COURSE:
+        return ""
+    sep = "&" if "?" in COURSE["url"] else "?"
+    return COURSE["url"] + (f"{sep}couponCode={COURSE['coupon']}" if COURSE.get("coupon") else "")
+
+
+def promo_bar():
+    if not COURSE:
+        return ""
+    off = f" · <strong>{e(COURSE['discount'])}</strong> with code <code>{e(COURSE['coupon'])}</code>" if COURSE.get("coupon") else ""
+    return (f'<div class="promo-bar"><div class="promo-bar-in">'
+            f'<span class="promo-new">NEW</span><a href="{e(course_url())}" target="_blank" rel="noopener sponsored">'
+            f'My {e(COURSE["platform"])} course: <strong>{e(COURSE["short"])}</strong>{off} <span aria-hidden="true">→</span></a>'
+            f'<button type="button" class="promo-x" data-promo-key="{e(PROMO_KEY)}" aria-label="Dismiss announcement">×</button></div></div>')
+
+
+def course_promo():
+    if not COURSE:
+        return ""
+    coupon = ""
+    if COURSE.get("coupon"):
+        coupon = (f'<button type="button" class="coupon" data-copy-coupon="{e(COURSE["coupon"])}" aria-label="Copy coupon code {e(COURSE["coupon"])}">'
+                  f'<span class="coupon-k">{e(COURSE["discount"].upper())} · CODE</span><span class="coupon-v">{e(COURSE["coupon"])}</span>'
+                  f'<span class="coupon-c" data-coupon-label>Copy</span></button>')
+    return f"""<div class="hero-course">
+<span class="hero-course-ic">{CAP}</span>
+<div class="hero-course-text"><span class="hero-course-k">NEW ON {e(COURSE['platform'].upper())} · JUST LAUNCHED</span><span class="hero-course-t">{e(COURSE['title'])}</span></div>
+<div class="hero-course-act">{coupon}<a class="btn-accent" href="{e(course_url())}" target="_blank" rel="noopener sponsored">Enroll at {e(COURSE.get('discount') or COURSE['platform'])} {ARROW}</a></div>
+</div>"""
 
 
 # ---------------------------------------------------------------- layout
@@ -92,7 +129,8 @@ def head(title, desc, path, image=None, extra=""):
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");try{{if(localStorage.getItem("promo-off")==={json.dumps(PROMO_KEY)})document.documentElement.classList.add("promo-off")}}catch(e){{}}</script>
+<script src="/assets/js/site.js" defer></script>
 <link rel="stylesheet" href="/assets/css/site.css">
 {ga_tag}
 <script>
@@ -115,7 +153,7 @@ def header(path, skip=True):
     links = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if path.startswith(h) else ""}>{t}</a>' for h, t in NAV)
     skip_link = '<a class="skip" href="#main">Skip to content</a>\n' if skip else ""
-    return f"""{skip_link}<header class="site-header" style="position: relative">
+    return f"""{skip_link}{promo_bar()}<header class="site-header" style="position: relative">
 <a class="logo" href="/"><i></i>saif.islam</a>
 <nav class="site-nav" aria-label="Main">{links}<a class="btn-dark" href="/#talk">Discuss a project</a></nav>
 </header>"""
@@ -172,18 +210,18 @@ def home():
 <a href="{e(c['url'] or '/certifications/')}"{' target="_blank" rel="noopener"' if c['url'] else ''} style="font-size: 14px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center">{'Verify' if c['url'] else 'Details'}</a>
 </div>""" for c in CERTS[:3])
     t1, t2, t3 = TUTORIALS[0], TUTORIALS[2], TUTORIALS[4]
-    courses = f"""<a href="{t1['url']}" target="_blank" rel="noopener" style="background: #18211C; color: #EEF0E9; border-radius: 18px; padding: 26px; text-decoration: none; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span style="{MONO}; font-size: 12px; color: #F08A64">TECHNICAL · RECORDED</span><span style="{MONO}; font-size: 12px; color: #A9B3AB">Free on YouTube</span></div>
-<span style="font-family: Geist, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.03em">Odoo development crash course</span>
-<span style="font-size: 15px; color: #C9D0C6">Odoo module development, step by step: set up, build and ship your first custom module.</span>
-<span style="font-weight: 600; color: #F08A64; font-size: 15px; padding-top: 6px">Watch the course</span>
+    courses = f"""<a href="{e(course_url())}" target="_blank" rel="noopener sponsored" style="background: #18211C; color: #EEF0E9; border-radius: 18px; padding: 26px; text-decoration: none; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span style="{MONO}; font-size: 12px; color: #F08A64">FUNCTIONAL · ON {e(COURSE['platform'].upper())}</span><span style="{MONO}; font-size: 12px; color: #18211C; background: #F08A64; padding: 2px 10px; border-radius: 999px">{e(COURSE['discount'].upper())} · NEW</span></div>
+<span style="font-family: Geist, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.03em">{e(COURSE['title'])}</span>
+<span style="font-size: 15px; color: #C9D0C6">{e(COURSE['blurb'])} Code <code style="{MONO}; color: #EEF0E9">{e(COURSE['coupon'])}</code> is applied automatically.</span>
+<span style="font-weight: 600; color: #F08A64; font-size: 15px; padding-top: 6px">Enroll on {e(COURSE['platform'])} →</span>
 </a>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">""" + "".join(
         f"""
 <a href="{t['url']}" target="_blank" rel="noopener" style="background: #F8F9F5; border: 1px solid #D5DACF; border-radius: 18px; padding: 22px; text-decoration: none; display: flex; flex-direction: column; gap: 8px">
-<span style="{MONO}; font-size: 12px; color: #4A554E">BEGINNER · VIDEO</span>
+<span style="{MONO}; font-size: 12px; color: #4A554E">FREE · YOUTUBE</span>
 <span style="font-family: Geist, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.2; letter-spacing: -0.02em; color: #18211C">{e(t['title'])}</span>
-</a>""" for t in (t2, t3)) + "\n</div>"
+</a>""" for t in (t1, t2)) + "\n</div>"
     p0, rest = POSTS[0], POSTS[1:4]
     notes = f"""<a href="/blog/{p0['slug']}/" style="flex: 1 1 440px; background: #18211C; color: #EEF0E9; border-radius: 24px; padding: 36px; text-decoration: none; display: flex; flex-direction: column; gap: 18px; justify-content: space-between; min-height: 340px; box-sizing: border-box">
 <div style="display: flex; flex-direction: column; gap: 18px">
@@ -208,7 +246,7 @@ def home():
 <span style="font-family: Geist, sans-serif; font-weight: 600; font-size: 20px; color: #18211C">Odoo install script generator</span>
 <span style="font-size: 15px; color: #3F4A43">A production Docker install script for Odoo 17–19, pre-tuned for your OS and server specs.</span>
 </a>"""
-    for k, v in {"HEADER": header("/", skip=False), "CREDENTIALS": creds, "COURSES": courses, "NOTES": notes, "TOOL_CARDS": tool,
+    for k, v in {"HEADER": header("/", skip=False), "COURSE_PROMO": course_promo(), "CREDENTIALS": creds, "COURSES": courses, "NOTES": notes, "TOOL_CARDS": tool,
                  "EMAIL": SITE["email"], "LINKEDIN": SITE["linkedin"], "GITHUB": SITE["github"],
                  "FIVERR": SITE["fiverr"], "CAL_ATTRS": CAL_ATTRS, "YEAR": str(YEAR)}.items():
         t = t.replace("{{" + k + "}}", v)

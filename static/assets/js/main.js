@@ -60,6 +60,8 @@
 
     if (!key) return viaMail();
     if (f.botcheck && f.botcheck.checked) return showSent(true); // bot: pretend success, send nothing
+    var cap = form.querySelector('[name="h-captcha-response"]');
+    if (form.querySelector('.h-captcha') && (!cap || !cap.value)) return fail('Please tick the “I am human” box first.');
 
     var label = btn.firstChild.textContent;
     btn.disabled = true; btn.style.opacity = '.7'; btn.firstChild.textContent = 'Sending… ';
@@ -77,7 +79,8 @@
         needs: needs.join(', ') || 'Not sure yet',
         start: f.start.value,
         message: f.details.value.trim() || '(No details yet)',
-        page: location.href
+        page: location.href,
+        'h-captcha-response': cap ? cap.value : undefined
       })
     }).then(function (r) { return r.json(); }).then(function (res) {
       if (!res.success) throw new Error(res.message || 'failed');
@@ -85,6 +88,7 @@
     }).catch(function () {
       fail('Couldn’t send just now. Please try again, or email ' + to + ' directly.');
     }).then(function () {
+      if (window.hcaptcha) { try { window.hcaptcha.reset(); } catch (e) {} }
       btn.disabled = false; btn.style.opacity = ''; btn.firstChild.textContent = label;
     });
   });
@@ -154,4 +158,19 @@
   }, { threshold: 0.6 });
   var stats = sec.querySelector('.yr-stats');
   if (stats) statsSeen.observe(stats);
+})();
+
+// Load the Web3Forms hCaptcha only when the contact form comes near the screen.
+(function () {
+  var box = document.querySelector('form[data-brief] .h-captcha');
+  if (!box || !document.querySelector('form[data-w3]')) { if (box) box.remove(); return; }
+  var loaded = false;
+  function load() {
+    if (loaded) return; loaded = true;
+    var s = document.createElement('script'); s.src = 'https://web3forms.com/client/script.js'; s.async = true; s.defer = true;
+    document.body.appendChild(s);
+  }
+  if (!('IntersectionObserver' in window)) return load();
+  var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '600px 0px' });
+  io.observe(box);
 })();

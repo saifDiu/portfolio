@@ -99,7 +99,9 @@ def promo_bar():
            + (f" · ends {e(COURSE['ends_label'])}" if COURSE.get('ends_label') else "") + "</span>") if COURSE.get("coupon") else ""
     return (f'<div class="promo-bar"><div class="promo-bar-in">'
             f'<span class="promo-new">NEW</span><a href="{e(course_url())}" target="_blank" rel="noopener sponsored">'
-            f'My {e(COURSE["platform"])} course: <strong>{e(COURSE["short"])}</strong>{off} <span aria-hidden="true">→</span></a>'
+            f'<span class="pb-long">My {e(COURSE["platform"])} course: <strong>{e(COURSE["short"])}</strong>{off}</span>'
+            f'<span class="pb-short"><strong>Odoo 20 course</strong>' + (f'<span{coupon_attrs("")}> · {e(COURSE["discount"])}</span>' if COURSE.get("coupon") else "") + ' on ' + e(COURSE["platform"]) + '</span>'
+            ' <span aria-hidden="true">→</span></a>'
             f'<button type="button" class="promo-x" data-promo-key="{e(PROMO_KEY)}" aria-label="Dismiss announcement">×</button></div></div>')
 
 
@@ -172,7 +174,8 @@ def header(path, skip=True):
     skip_link = '<a class="skip" href="#main">Skip to content</a>\n' if skip else ""
     return f"""{skip_link}{promo_bar()}<header class="site-header" style="position: relative">
 <a class="logo" href="/"><i></i>saif.islam</a>
-<nav class="site-nav" aria-label="Main">{links}<a class="btn-dark" href="/#talk">Discuss a project</a></nav>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><span class="nav-burger" aria-hidden="true"></span><span class="sr">Menu</span></button>
+<nav class="site-nav" id="site-nav" aria-label="Main">{links}<a class="btn-dark" href="/#talk">Discuss a project</a></nav>
 </header>"""
 
 

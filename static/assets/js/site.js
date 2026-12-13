@@ -30,3 +30,14 @@
     a.href = a.href.replace(/[?&]couponCode=[^&#]*/, function (m) { return m[0] === '?' ? '?' : ''; }).replace('?&', '?').replace(/\?$/, '');
   });
 })();
+
+// Mobile menu: toggle, close on link tap, outside tap or Escape.
+(function () {
+  var hdr = document.querySelector('.site-header'), btn = hdr && hdr.querySelector('.nav-toggle');
+  if (!btn) return;
+  function set(open) { hdr.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); }
+  btn.addEventListener('click', function (ev) { ev.stopPropagation(); set(!hdr.classList.contains('is-open')); });
+  hdr.querySelectorAll('.site-nav a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+  document.addEventListener('click', function (ev) { if (!hdr.contains(ev.target)) set(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { set(false); btn.focus(); } });
+})();

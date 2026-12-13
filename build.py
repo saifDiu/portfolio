@@ -110,11 +110,12 @@ Cal.ns["30min"]("ui", {{"hideEventTypeDetails":false,"layout":"month_view"}});
 NAV = [("/projects/", "Projects"), ("/experience/", "Experience"), ("/blog/", "Blog"), ("/tools/", "Tools")]
 
 
-def header(path):
+def header(path, skip=True):
+    """The one global navbar, used on every page including home."""
     links = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if path.startswith(h) else ""}>{t}</a>' for h, t in NAV)
-    return f"""<a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+    skip_link = '<a class="skip" href="#main">Skip to content</a>\n' if skip else ""
+    return f"""{skip_link}<header class="site-header" style="position: relative">
 <a class="logo" href="/"><i></i>saif.islam</a>
 <nav class="site-nav" aria-label="Main">{links}<a class="btn-dark" href="/#talk">Discuss a project</a></nav>
 </header>"""
@@ -207,7 +208,7 @@ def home():
 <span style="font-family: Geist, sans-serif; font-weight: 600; font-size: 20px; color: #18211C">Odoo install script generator</span>
 <span style="font-size: 15px; color: #3F4A43">A production Docker install script for Odoo 17–19, pre-tuned for your OS and server specs.</span>
 </a>"""
-    for k, v in {"CREDENTIALS": creds, "COURSES": courses, "NOTES": notes, "TOOL_CARDS": tool,
+    for k, v in {"HEADER": header("/", skip=False), "CREDENTIALS": creds, "COURSES": courses, "NOTES": notes, "TOOL_CARDS": tool,
                  "EMAIL": SITE["email"], "LINKEDIN": SITE["linkedin"], "GITHUB": SITE["github"],
                  "FIVERR": SITE["fiverr"], "CAL_ATTRS": CAL_ATTRS, "YEAR": str(YEAR)}.items():
         t = t.replace("{{" + k + "}}", v)

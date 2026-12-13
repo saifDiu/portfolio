@@ -3,7 +3,7 @@
 
 Standard library only. Usage:
     python3 build.py              # build into _site/
-    python3 build.py --serve      # build, then preview at http://localhost:8000
+    python3 build.py --serve      # build, then preview at http://127.0.0.1:4321 (PORT=… to change)
 """
 import datetime
 import html
@@ -469,9 +469,11 @@ def main():
     print(f"Built {len(URLS)} pages into {OUT}" + (f" (base path {BASE})" if BASE else ""))
     if "--serve" in sys.argv:
         import functools, http.server
+        port = int(os.environ.get("PORT", "4321"))
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
-        print("Preview: http://localhost:8000  (Ctrl+C to stop)")
-        http.server.ThreadingHTTPServer(("127.0.0.1", 8000), handler).serve_forever()
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+        print(f"Preview: http://127.0.0.1:{port}{BASE}/  (Ctrl+C to stop)")
+        server.serve_forever()
 
 
 if __name__ == "__main__":

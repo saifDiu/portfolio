@@ -5,7 +5,7 @@ Personal portfolio of Saif Islam: Odoo ERP & automation. A static site built wit
 ## Preview locally
 
 ```bash
-python3 build.py --serve     # http://localhost:8000
+python3 build.py --serve     # http://127.0.0.1:4321  (PORT=5000 python3 build.py --serve to change)
 ```
 
 ## Where things live

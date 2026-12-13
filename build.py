@@ -142,6 +142,8 @@ def head(title, desc, path, image=None, extra=""):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EEF0E9">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");try{{if(localStorage.getItem("promo-off")==={json.dumps(PROMO_KEY)})document.documentElement.classList.add("promo-off")}}catch(e){{}}</script>
@@ -475,16 +477,34 @@ def experience():
 
 
 def certifications():
-    cards = ""
-    for c in CERTS:
-        badge = '<span class="live">VERIFIED</span>' if c.get("verified") else ""
-        feat = '<span class="pill">★ FEATURED</span>' if c.get("featured") else ""
-        link = f'<a class="card-cta" href="{e(c["url"])}" target="_blank" rel="noopener">View credential ↗</a>' if c.get("url") else ""
-        date = datetime.date.fromisoformat(c["date"]).strftime("%b %Y")
-        cards += f"""<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="icon-box">{e(c['badge'])}</span><div style="display:flex;gap:8px;align-items:center">{feat}{badge}</div></div>
-<span class="card-title">{e(c['name'])}</span><span class="mono muted" style="font-size:13px">{e(c['issuer'])} · {date}</span>{link}</div>"""
-    main = hero2("03 — Credentials", "Certified to <em>build it.</em>", "Professional credentials and completed coursework, newest first.", "cert.", ("/#credentials", "Back home")) + \
-        f'<div class="wrap section"><div class="grid">{cards}</div></div>'
+    def card(c, big=False):
+        d = datetime.date.fromisoformat(c["date"])
+        verify = (f'<a class="cred-cta" href="{e(c["url"])}" target="_blank" rel="noopener">Verify credential ↗</a>' if c.get("url")
+                  else '<span class="cred-cta muted">Credential on request</span>')
+        status = '<span class="live">VERIFIED</span>' if c.get("verified") else '<span class="mono muted" style="font-size:12px;letter-spacing:.06em">COMPLETED</span>'
+        return f"""<article class="cred{' is-feat' if big else ''}">
+<div class="cred-top"><span class="cred-badge" aria-hidden="true">{e(c['badge'])}</span>{status}</div>
+<div class="cred-body"><span class="mono" style="font-size:12px;letter-spacing:.06em;color:{'#F08A64' if big else '#B23A15'}">{e(c['issuer'].upper())}</span>
+<h2 class="cred-h">{e(c['name'])}</h2></div>
+<div class="cred-foot"><span class="mono"><time datetime="{c['date']}">{d.strftime('%d %b %Y')}</time></span>{verify}</div>
+</article>"""
+    certs = sorted(CERTS, key=lambda c: c["date"], reverse=True)
+    feat = [c for c in certs if c.get("featured")] or certs[:1]
+    rest = [c for c in certs if c not in feat]
+    issuers = sorted({c["issuer"] for c in certs})
+    kpis = f"""<div class="kpis"><div><span class="kpi-n">{len(certs)}</span><span class="kpi-l">credentials</span></div>
+<div><span class="kpi-n">{sum(1 for c in certs if c.get('verified'))}</span><span class="kpi-l">verified</span></div>
+<div><span class="kpi-n">{sum(1 for c in certs if c['issuer'] == 'Odoo')}</span><span class="kpi-l">official Odoo certifications</span></div>
+<div><span class="kpi-n">{len(issuers)}</span><span class="kpi-l">issuers: {e(', '.join(issuers))}</span></div></div>"""
+    course = ""
+    if COURSE:
+        course = f"""<a class="cred-course" href="{e(course_url())}" target="_blank" rel="noopener sponsored">
+<span class="hero-course-ic">{CAP}</span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span class="mono" style="font-size:11px;color:#B23A15;letter-spacing:.06em">PREPARING FOR THE ODOO CERTIFICATION?</span>
+<strong style="font-size:18px">{e(COURSE['title'])}</strong></span><span class="cred-cta">Take my {e(COURSE['platform'])} course →</span></a>"""
+    main = hero2("03 — Credentials", "Certified to <em>build it.</em>", "Professional credentials and completed coursework, newest first.",
+                 "cert.", ("/#credentials", "Back home")) + \
+        f"""<div class="wrap">{kpis}</div>
+<div class="wrap section"><div class="cred-grid">{''.join(card(c, True) for c in feat)}{''.join(card(c) for c in rest)}</div>{course}</div>"""
     page("/certifications/", "Certifications — Saif Islam", "Saif Islam’s certifications, including Odoo 19 and Odoo 18 Functional Certification.", main)
 
 
@@ -672,8 +692,12 @@ def tools():
 
 
 def not_found():
-    main = hero("404", "This page took a different route.", "The page you were looking for isn’t here. It may have moved when the site was rebuilt.") + \
-        '<div class="wrap section"><div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn-dark" href="/">Go home</a><a class="btn-ghost" href="/projects/">See projects</a><a class="btn-ghost" href="/blog/">Read the blog</a></div></div>'
+    links = "".join(f'<a class="lost-link" href="{h}"><span class="mono muted">{i:02d}</span>{t}<span aria-hidden="true">→</span></a>'
+                    for i, (h, t) in enumerate([("/", "Home"), ("/projects/", "Case studies"), ("/experience/", "Experience"),
+                                                ("/blog/", "Blog"), ("/tools/", "Free tools"), ("/#talk", "Discuss a project")], 1))
+    main = hero2("Error 404", "This page took a <em>different route.</em>",
+                 "The page you were looking for isn’t here. It may have moved when the site was rebuilt. Try one of these instead:",
+                 "404") + f'<div class="wrap section"><nav class="lost" aria-label="Popular pages">{links}</nav></div>'
     doc = head("Page not found — Saif Islam", "Page not found.", "/404.html") + \
         f'<body>\n<div class="page">\n{header("/404")}\n<main id="main">\n{main}\n</main>\n{footer()}\n</div>\n</body>\n</html>\n'
     (OUT / "404.html").write_text(doc)

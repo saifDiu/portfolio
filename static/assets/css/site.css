@@ -482,3 +482,32 @@ a:hover .play { background: #D9481F; transform: scale(1.08); }
 .nextcase-h span { display: inline-block; transition: transform .3s cubic-bezier(.22,.8,.24,1); color: #F08A64; }
 .nextcase:hover .nextcase-h span { transform: translateX(10px); }
 @media (max-width: 700px) { .fchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -24px; padding: 0 24px 4px; } .fchips::-webkit-scrollbar { display: none; } .fchip { flex: none; } }
+
+/* ---------- Certifications ---------- */
+.cred-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.cred { display: flex; flex-direction: column; gap: 22px; padding: 26px; border-radius: 24px; background: #F8F9F5; border: 1px solid #D5DACF; min-height: 260px; box-sizing: border-box; transition: transform .25s, border-color .25s; }
+.cred:hover { transform: translateY(-3px); border-color: #18211C; }
+.cred.is-feat { grid-column: span 2; background: #18211C; color: #EEF0E9; border-color: #18211C; }
+@media (max-width: 700px) { .cred.is-feat { grid-column: auto; } }
+.cred-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.cred-badge { width: 68px; height: 68px; border-radius: 20px; background: #18211C; color: #F08A64; display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-weight: 600; font-size: 22px; position: relative; }
+.cred-badge::after { content: ""; position: absolute; inset: -5px; border-radius: 24px; border: 1.5px dashed #B9C2B3; }
+.cred.is-feat .cred-badge { background: #D9481F; color: #fff; width: 84px; height: 84px; font-size: 30px; }
+.cred.is-feat .cred-badge::after { border-color: #3A463F; }
+.cred-body { display: flex; flex-direction: column; gap: 8px; }
+.cred-h { margin: 0; font-weight: 800; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
+.cred.is-feat .cred-h { font-size: clamp(28px, 3vw, 40px); }
+.cred-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid #D5DACF; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #4A554E; }
+.cred.is-feat .cred-foot { border-color: #2A352F; color: #A9B3AB; }
+.cred-cta { font-weight: 600; font-size: 14px; color: #B23A15; }
+.cred.is-feat .cred-cta { color: #F08A64; }
+.cred.is-feat .cred-cta.muted { color: #A9B3AB; }
+.cred-course { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; padding: 18px 22px; border-radius: 22px; background: #DDE3D6; text-decoration: none; transition: background .2s; }
+.cred-course:hover { background: #D3DACB; color: #18211C; }
+
+/* ---------- 404 ---------- */
+.lost { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); border-top: 1.5px solid #18211C; }
+.lost-link { display: flex; align-items: center; gap: 16px; padding: 22px 4px; border-bottom: 1px solid #C9CFC2; text-decoration: none; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+.lost-link .mono { font-size: 12px; font-weight: 400; }
+.lost-link span[aria-hidden] { margin-left: auto; color: #B23A15; transition: transform .25s; }
+.lost-link:hover span[aria-hidden] { transform: translateX(6px); }

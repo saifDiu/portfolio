@@ -15,3 +15,18 @@
     });
   });
 })();
+
+// Coupon expiry: after the date, remove coupon-only bits, swap texts, strip couponCode from links.
+(function () {
+  var marked = document.querySelectorAll('[data-coupon-exp]');
+  if (!marked.length) return;
+  var exp = Date.parse(marked[0].getAttribute('data-coupon-exp'));
+  if (isNaN(exp) || Date.now() < exp) return;
+  marked.forEach(function (el) {
+    var alt = el.getAttribute('data-coupon-alt');
+    if (alt) el.textContent = alt; else el.remove();
+  });
+  document.querySelectorAll('a[href*="couponCode="]').forEach(function (a) {
+    a.href = a.href.replace(/[?&]couponCode=[^&#]*/, function (m) { return m[0] === '?' ? '?' : ''; }).replace('?&', '?').replace(/\?$/, '');
+  });
+})();

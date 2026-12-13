@@ -65,9 +65,23 @@ ARROW = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="cu
          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>')
 URLS = []  # for sitemap
 COURSE = SITE.get("course")
+if COURSE and COURSE.get("coupon") and COURSE.get("coupon_expires"):
+    _exp = datetime.datetime.fromisoformat(COURSE["coupon_expires"])
+    if datetime.datetime.now(datetime.timezone.utc) >= _exp:
+        COURSE = {k: v for k, v in COURSE.items() if k not in ("coupon", "discount", "coupon_expires")}  # expired: drop it
+    else:
+        COURSE["ends_label"] = _exp.strftime("%-d %b")
 PROMO_KEY = (COURSE or {}).get("coupon") or (COURSE or {}).get("url", "")
 CAP = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
        'stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>')
+
+
+def coupon_attrs(alt=None):
+    """Marks coupon-only markup so site.js can remove it once the coupon expires."""
+    if not (COURSE and COURSE.get("coupon_expires")):
+        return ""
+    a = f' data-coupon-exp="{e(COURSE["coupon_expires"])}"'
+    return a + (f' data-coupon-alt="{e(alt)}"' if alt is not None else "")
 
 
 def course_url():
@@ -81,7 +95,8 @@ def course_url():
 def promo_bar():
     if not COURSE:
         return ""
-    off = f" · <strong>{e(COURSE['discount'])}</strong> with code <code>{e(COURSE['coupon'])}</code>" if COURSE.get("coupon") else ""
+    off = (f"<span{coupon_attrs('')}> · <strong>{e(COURSE['discount'])}</strong> with code <code>{e(COURSE['coupon'])}</code>"
+           + (f" · ends {e(COURSE['ends_label'])}" if COURSE.get('ends_label') else "") + "</span>") if COURSE.get("coupon") else ""
     return (f'<div class="promo-bar"><div class="promo-bar-in">'
             f'<span class="promo-new">NEW</span><a href="{e(course_url())}" target="_blank" rel="noopener sponsored">'
             f'My {e(COURSE["platform"])} course: <strong>{e(COURSE["short"])}</strong>{off} <span aria-hidden="true">→</span></a>'
@@ -93,13 +108,13 @@ def course_promo():
         return ""
     coupon = ""
     if COURSE.get("coupon"):
-        coupon = (f'<button type="button" class="coupon" data-copy-coupon="{e(COURSE["coupon"])}" aria-label="Copy coupon code {e(COURSE["coupon"])}">'
+        coupon = (f'<button type="button" class="coupon"{coupon_attrs("")} data-copy-coupon="{e(COURSE["coupon"])}" aria-label="Copy coupon code {e(COURSE["coupon"])}">'
                   f'<span class="coupon-k">{e(COURSE["discount"].upper())} · CODE</span><span class="coupon-v">{e(COURSE["coupon"])}</span>'
                   f'<span class="coupon-c" data-coupon-label>Copy</span></button>')
     return f"""<div class="hero-course">
 <span class="hero-course-ic">{CAP}</span>
-<div class="hero-course-text"><span class="hero-course-k">NEW ON {e(COURSE['platform'].upper())} · JUST LAUNCHED</span><span class="hero-course-t">{e(COURSE['title'])}</span></div>
-<div class="hero-course-act">{coupon}<a class="btn-accent" href="{e(course_url())}" target="_blank" rel="noopener sponsored">Enroll at {e(COURSE.get('discount') or COURSE['platform'])} {ARROW}</a></div>
+<div class="hero-course-text"><span class="hero-course-k">NEW ON {e(COURSE['platform'].upper())} · JUST LAUNCHED{(f"<span{coupon_attrs('')}> · OFFER ENDS {e(COURSE['ends_label'].upper())}</span>") if COURSE.get('ends_label') else ''}</span><span class="hero-course-t">{e(COURSE['title'])}</span></div>
+<div class="hero-course-act">{coupon}<a class="btn-accent" href="{e(course_url())}" target="_blank" rel="noopener sponsored"><span{coupon_attrs('Enroll on ' + COURSE['platform'])}>{e('Enroll at ' + COURSE['discount'] if COURSE.get('discount') else 'Enroll on ' + COURSE['platform'])}</span> {ARROW}</a></div>
 </div>"""
 
 
@@ -211,9 +226,9 @@ def home():
 </div>""" for c in CERTS[:3])
     t1, t2, t3 = TUTORIALS[0], TUTORIALS[2], TUTORIALS[4]
     courses = f"""<a href="{e(course_url())}" target="_blank" rel="noopener sponsored" style="background: #18211C; color: #EEF0E9; border-radius: 18px; padding: 26px; text-decoration: none; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span style="{MONO}; font-size: 12px; color: #F08A64">FUNCTIONAL · ON {e(COURSE['platform'].upper())}</span><span style="{MONO}; font-size: 12px; color: #18211C; background: #F08A64; padding: 2px 10px; border-radius: 999px">{e(COURSE['discount'].upper())} · NEW</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span style="{MONO}; font-size: 12px; color: #F08A64">FUNCTIONAL · ON {e(COURSE['platform'].upper())}</span><span style="{MONO}; font-size: 12px; color: #18211C; background: #F08A64; padding: 2px 10px; border-radius: 999px"><span{coupon_attrs('NEW')}>{e((COURSE.get('discount') or '').upper() + ' · ' if COURSE.get('discount') else '')}NEW</span></span></div>
 <span style="font-family: Geist, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.03em">{e(COURSE['title'])}</span>
-<span style="font-size: 15px; color: #C9D0C6">{e(COURSE['blurb'])} Code <code style="{MONO}; color: #EEF0E9">{e(COURSE['coupon'])}</code> is applied automatically.</span>
+<span style="font-size: 15px; color: #C9D0C6">{e(COURSE['blurb'])}{(f"<span{coupon_attrs('')}> Code <code style=\"{MONO}; color: #EEF0E9\">{e(COURSE['coupon'])}</code> is applied automatically.</span>") if COURSE.get('coupon') else ''}</span>
 <span style="font-weight: 600; color: #F08A64; font-size: 15px; padding-top: 6px">Enroll on {e(COURSE['platform'])} →</span>
 </a>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">""" + "".join(

@@ -263,50 +263,97 @@ def home():
 
 
 # ---------------------------------------------------------------- projects
-def project_card(p):
-    tags = "".join(f'<span class="tag">{e(t)}</span>' for t in p["tags"])
-    feat = '<span class="pill">★ FEATURED</span>' if p.get("featured") else ""
-    return f"""<a class="card" href="/projects/{p['slug']}/">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="icon-box" aria-hidden="true" style="font-size:24px">{p['emoji']}</span>{feat}</div>
-<span class="mono muted" style="font-size:12px;letter-spacing:.06em">{e(p['eyebrow'])}</span>
-<span class="card-title">{e(p['title'])}</span>
-<span class="mono muted" style="font-size:12px">{e(p['client'])}</span>
-<span class="card-text">{e(p['summary'])}</span>
-<div class="tags">{tags}</div>
-<span class="card-cta">View case study →</span>
+def split_client(p):
+    """'Marsa Properties, United Arab Emirates — Real Estate' -> (name, country, industry)."""
+    head, _, industry = p["client"].partition(" — ")
+    name, _, country = head.rpartition(", ")
+    return (name or head), (country or ""), industry
+
+
+SHORT_COUNTRY = {"United Arab Emirates": "UAE", "United States": "USA"}
+
+
+def project_card(p, i):
+    name, country, industry = split_client(p)
+    tags = [t for t in p["tags"] if t != "Odoo"]
+    chips = "".join(f'<span class="tag">{e(t)}</span>' for t in tags)
+    dark = " is-feat" if p.get("featured") else ""
+    return f"""<a class="pcard{dark}" href="/projects/{p['slug']}/" data-tags="{e('|'.join(tags))}">
+<div class="pcard-top"><span class="pcard-n" aria-hidden="true">{i:02d}</span><span class="pcard-ic" aria-hidden="true">{p['emoji']}</span></div>
+<span class="pcard-k mono">{e(p['eyebrow'].replace('ODOO · ', ''))}{' · ★ FEATURED' if p.get('featured') else ''}</span>
+<span class="pcard-h">{e(p['title'])}</span>
+<span class="pcard-c mono">{e(name)} · {e(SHORT_COUNTRY.get(country, country))}{(' · ' + e(industry)) if industry else ''}</span>
+<span class="pcard-x">{e(p['summary'])}</span>
+<div class="tags">{chips}</div>
+<div class="pcard-f"><span class="mono">{e(p['year'])}</span><span class="pcard-go">Case study {ARROW}</span></div>
 </a>"""
 
 
 def projects():
-    cards = "\n".join(project_card(p) for p in PROJECTS)
-    main = hero2("Selected work · Case studies", "Odoo, <em>shipped.</em>", "End-to-end Odoo implementations across the UAE and Bangladesh: custom modules, integrations and dashboards built for real business impact.", "work.", ("/", "Back home")) + \
-        f'<div class="wrap section"><div class="grid">{cards}</div></div>' + cta_band()
-    page("/projects/", "Projects — Saif Islam", "Odoo ERP case studies by Saif Islam: multi-company finance, property management, manufacturing, distribution, import/export and more.", main, priority="0.9")
+    countries = sorted({split_client(p)[1] for p in PROJECTS if split_client(p)[1]})
+    tagcount = {}
+    for p in PROJECTS:
+        for t in p["tags"]:
+            if t != "Odoo":
+                tagcount[t] = tagcount.get(t, 0) + 1
+    order = sorted(tagcount.items(), key=lambda kv: (-kv[1], kv[0]))
+    chips = f'<button type="button" class="fchip" aria-pressed="true" data-tag="">All <span>{len(PROJECTS)}</span></button>' + "".join(
+        f'<button type="button" class="fchip" aria-pressed="false" data-tag="{e(t)}">{e(t)} <span>{n}</span></button>' for t, n in order)
+    kpis = f"""<div class="kpis"><div><span class="kpi-n">{len(PROJECTS)}</span><span class="kpi-l">case studies</span></div>
+<div><span class="kpi-n">{len(countries)}</span><span class="kpi-l">countries: {e(', '.join(SHORT_COUNTRY.get(c, c) for c in countries))}</span></div>
+<div><span class="kpi-n">{len(tagcount)}</span><span class="kpi-l">Odoo areas covered</span></div>
+<div><span class="kpi-n">{sum(1 for p in PROJECTS if 'Multi-Company' in p['tags'])}</span><span class="kpi-l">multi-company setups</span></div></div>"""
+    cards = "\n".join(project_card(p, i) for i, p in enumerate(PROJECTS, 1))
+    main = hero2("Selected work · Case studies", "Odoo, <em>shipped.</em>",
+                 "End-to-end Odoo implementations: custom modules, integrations and dashboards built for real business impact.",
+                 "work.", ("/", "Back home")) + \
+        f"""<div class="wrap">{kpis}</div>
+<div class="wrap section"><div class="fchips" role="group" aria-label="Filter by Odoo area">{chips}</div>
+<div class="pgrid">{cards}</div><p class="jempty" hidden>No case studies in that area yet.</p></div>""" + cta_band()
+    page("/projects/", "Projects — Saif Islam", "Odoo ERP case studies by Saif Islam: multi-company finance, property management, manufacturing, distribution, import/export and more.",
+         main, scripts='<script src="/assets/js/pages.js" defer></script>\n', priority="0.9")
+
     for i, p in enumerate(PROJECTS):
-        prev_p = PROJECTS[i - 1] if i > 0 else None
-        next_p = PROJECTS[i + 1] if i + 1 < len(PROJECTS) else None
-        secs = "".join(
-            f'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%), 1fr));gap:24px;padding:40px 0;border-top:1px solid #D5DACF">'
-            f'<span class="eyebrow">{e(s["heading"].title())}</span><div class="prose" style="font-size:18px">'
-            + "".join(f"<p>{e(x)}</p>" for x in s["paras"]) + "</div></div>" for s in p["sections"])
-        n = len(p["sections"]) + 1
-        built = "".join(f'<div class="card"><span style="font-size:28px" aria-hidden="true">{b["icon"]}</span><span style="font-weight:600;font-size:18px;line-height:1.35">{e(b["text"])}</span></div>' for b in p.get("built", []))
-        nav = ""
-        if prev_p:
-            nav += f'<a class="card" href="/projects/{prev_p["slug"]}/"><span class="mono muted" style="font-size:12px">← PREVIOUS</span><span class="card-title" style="font-size:19px">{e(prev_p["title"])}</span></a>'
-        if next_p:
-            nav += f'<a class="card" href="/projects/{next_p["slug"]}/" style="text-align:right"><span class="mono muted" style="font-size:12px">NEXT →</span><span class="card-title" style="font-size:19px">{e(next_p["title"])}</span></a>'
+        n = i + 1
+        name, country, industry = split_client(p)
+        nxt = PROJECTS[(i + 1) % len(PROJECTS)]
+        prev_p = PROJECTS[i - 1]
         tags = "".join(f'<span class="tag">{e(t)}</span>' for t in p["tags"])
-        main = f"""<div class="wrap"><div class="hero" style="max-width:900px"><a class="back" href="/projects/">← All projects</a>
-<span class="eyebrow">{p['emoji']} {e(p['eyebrow'])}</span><h1 class="h1" style="font-size:clamp(36px,5vw,68px)">{e(p['title'])}</h1><p class="lead">{e(p['summary'])}</p><div class="tags">{tags}</div></div>
-<div class="meta-grid"><div><span class="k">ROLE</span><span class="v">{e(p['role'])}</span></div><div><span class="k">CLIENT</span><span class="v">{e(p['client'])}</span></div><div><span class="k">YEAR</span><span class="v">{e(p['year'])}</span></div></div>
-<div style="padding:24px 0 0">{secs}</div>
-<div class="section" style="border-top:1px solid #D5DACF;padding-top:40px"><span class="eyebrow">0{n} — What was built</span><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px, 100%), 1fr))">{built}</div>
-<div class="post-nav" style="margin-top:32px">{nav}</div></div></div>""" + cta_band(text="If your systems don’t talk to each other yet, let’s fix that.")
-        page(f"/projects/{p['slug']}/", f"{p['title']} — Case study — Saif Islam", p["summary"], main)
+        secs, jump = "", ""
+        for k, s in enumerate(p["sections"], 1):
+            label = s["heading"].split("—", 1)[-1].strip().title().replace("&", "&amp;")
+            sid = slugify(label)
+            jump += f'<li><a href="#{sid}"><span class="mono">0{k}</span>{label}</a></li>'
+            secs += (f'<section class="cs-sec" id="{sid}"><span class="eyebrow">0{k} — {label}</span>'
+                     f'<div class="cs-text">' + "".join(f"<p>{e(x)}</p>" for x in s["paras"]) + "</div></section>")
+        k = len(p["sections"]) + 1
+        jump += f'<li><a href="#built"><span class="mono">0{k}</span>What was built</a></li>'
+        built = "".join(f'<li><span class="flow-ic" aria-hidden="true">{b["icon"]}</span><span class="flow-n mono">{j:02d}</span><span class="flow-t">{e(b["text"])}</span></li>'
+                        for j, b in enumerate(p.get("built", []), 1))
+        facts = "".join(f'<div><span class="k">{k_}</span><span class="v">{e(v)}</span></div>' for k_, v in
+                        [("ROLE", p["role"]), ("CLIENT", name), ("COUNTRY", country), ("INDUSTRY" if industry else "YEAR", industry or p["year"])] if v)
+        if industry:
+            facts += f'<div><span class="k">YEAR</span><span class="v">{e(p["year"])}</span></div>'
+        main = f"""<section class="hero2 cs-hero"><div class="wrap hero2-in">
+<div class="hero2-text" style="max-width:860px"><a class="back" href="/projects/">← All case studies</a>
+<span class="eyebrow">{p['emoji']} Case {n:02d} · {e(p['eyebrow'])}</span>
+<h1 class="hero2-h" style="font-size:clamp(40px,5.6vw,84px)">{e(p['title'])}</h1><p class="lead">{e(p['summary'])}</p><div class="tags">{tags}</div></div>
+<span class="hero2-wm" aria-hidden="true">{n:02d}</span></div></section>
+<div class="wrap"><div class="facts">{facts}</div></div>
+<div class="wrap cs-grid">
+<aside class="cs-aside"><span class="mono muted" style="font-size:12px;letter-spacing:.06em">CASE {n:02d} / {len(PROJECTS):02d}</span>
+<ol class="cs-jump">{jump}</ol>
+<div class="cs-ask"><strong>Similar project?</strong><span class="muted">Talk it through on a free 30-minute call.</span><button type="button" class="btn-dark" {CAL_ATTRS}>Book a call</button></div></aside>
+<div class="cs-body">{secs}
+<section class="cs-sec" id="built"><span class="eyebrow">0{k} — What was built</span><ol class="flow">{built}</ol></section>
+</div></div>
+<div class="wrap cs-next"><a class="nextcase" href="/projects/{nxt['slug']}/"><span class="mono" style="color:#A9B3AB;font-size:12px;letter-spacing:.06em">NEXT CASE · {((i + 1) % len(PROJECTS)) + 1:02d}</span>
+<span class="nextcase-h">{e(nxt['title'])} <span aria-hidden="true">→</span></span><span style="color:#C9D0C6">{e(split_client(nxt)[0])}</span></a>
+<a class="back" href="/projects/{prev_p['slug']}/">← Previous: {e(prev_p['title'])}</a></div>""" + cta_band(text="If your systems don’t talk to each other yet, let’s fix that.")
+        page(f"/projects/{p['slug']}/", f"{p['title']} — Case study — Saif Islam", p["summary"], main,
+             scripts='<script src="/assets/js/pages.js" defer></script>\n')
 
 
-# ---------------------------------------------------------------- experience / certs / tutorials
 def hero2(eyebrow, title_html, lead="", watermark="", back=None, extra=""):
     """Inner-page hero in the home page's language: mono eyebrow, huge headline, outlined watermark."""
     b = f'<a class="back" href="{back[0]}">← {e(back[1])}</a>' if back else ""

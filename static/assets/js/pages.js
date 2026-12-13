@@ -4,7 +4,7 @@
 
   // ---------- Journal: category chips + search
   var search = document.querySelector('[data-jsearch]');
-  var chips = document.querySelectorAll('.fchip');
+  var chips = document.querySelectorAll('.fchip[data-cat]');
   if (chips.length) {
     var cat = '';
     var items = document.querySelectorAll('[data-category][data-text]');
@@ -127,5 +127,35 @@
     vbox.addEventListener('click', function (ev) { if (ev.target === vbox) close(); });
     vbox.querySelector('.vbox-close').addEventListener('click', close);
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !vbox.hidden) close(); });
+  }
+
+  // ---------- Projects: filter by Odoo area
+  var pchips = document.querySelectorAll('[data-tag]');
+  if (pchips.length) {
+    var cards = document.querySelectorAll('.pcard'), pempty = document.querySelector('.jempty');
+    pchips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var tag = c.getAttribute('data-tag'), shown = 0;
+        pchips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        cards.forEach(function (card) {
+          var ok = !tag || card.getAttribute('data-tags').split('|').indexOf(tag) !== -1;
+          card.hidden = !ok; if (ok) shown++;
+        });
+        if (pempty) pempty.hidden = shown > 0;
+      });
+    });
+  }
+
+  // ---------- Case study: highlight the section in view
+  var jl = document.querySelectorAll('.cs-jump a');
+  if (jl.length && 'IntersectionObserver' in window) {
+    var map = {};
+    jl.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) jl.forEach(function (a) { a.classList.toggle('is-active', a === map[en.target.id]); });
+      });
+    }, { rootMargin: '0px 0px -60% 0px' });
+    document.querySelectorAll('.cs-sec[id]').forEach(function (s) { cio.observe(s); });
   }
 })();

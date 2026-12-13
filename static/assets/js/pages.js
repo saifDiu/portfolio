@@ -101,4 +101,31 @@
       if (entries[0].isIntersecting && !started) { started = true; obs.disconnect(); run(); }
     }, { threshold: 0.4 }).observe(typer);
   }
+
+  // ---------- Tutorials: play YouTube videos in a lightbox
+  var vbox = document.querySelector('.vbox');
+  if (vbox) {
+    var frame = vbox.querySelector('.vbox-frame'), lastFocus = null;
+    var close = function () {
+      vbox.hidden = true; frame.innerHTML = ''; document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    };
+    document.querySelectorAll('[data-video]').forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; // let new-tab clicks through
+        ev.preventDefault(); lastFocus = a;
+        var id = a.getAttribute('data-video');
+        frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
+          '?autoplay=1&rel=0" title="' + a.getAttribute('data-title').replace(/"/g, '&quot;') +
+          '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+        vbox.querySelector('[data-vtitle]').textContent = a.getAttribute('data-title');
+        vbox.querySelector('[data-vlink]').href = a.href;
+        vbox.hidden = false; document.body.style.overflow = 'hidden';
+        vbox.querySelector('.vbox-close').focus();
+      });
+    });
+    vbox.addEventListener('click', function (ev) { if (ev.target === vbox) close(); });
+    vbox.querySelector('.vbox-close').addEventListener('click', close);
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !vbox.hidden) close(); });
+  }
 })();

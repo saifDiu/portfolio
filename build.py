@@ -241,7 +241,7 @@ def project_card(p):
 
 def projects():
     cards = "\n".join(project_card(p) for p in PROJECTS)
-    main = hero("Projects", "All projects.", "End-to-end Odoo implementations: custom modules, integrations and dashboards built for real business impact.", ("/", "Back home")) + \
+    main = hero2("Selected work · Case studies", "Odoo, <em>shipped.</em>", "End-to-end Odoo implementations across the UAE and Bangladesh: custom modules, integrations and dashboards built for real business impact.", "work.", ("/", "Back home")) + \
         f'<div class="wrap section"><div class="grid">{cards}</div></div>' + cta_band()
     page("/projects/", "Projects — Saif Islam", "Odoo ERP case studies by Saif Islam: multi-company finance, property management, manufacturing, distribution, import/export and more.", main, priority="0.9")
     for i, p in enumerate(PROJECTS):
@@ -382,18 +382,33 @@ def certifications():
         date = datetime.date.fromisoformat(c["date"]).strftime("%b %Y")
         cards += f"""<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="icon-box">{e(c['badge'])}</span><div style="display:flex;gap:8px;align-items:center">{feat}{badge}</div></div>
 <span class="card-title">{e(c['name'])}</span><span class="mono muted" style="font-size:13px">{e(c['issuer'])} · {date}</span>{link}</div>"""
-    main = hero("Certifications", "Credentials & learning.", "Professional credentials and completed coursework.", ("/", "Back home")) + \
+    main = hero2("03 — Credentials", "Certified to <em>build it.</em>", "Professional credentials and completed coursework, newest first.", "cert.", ("/#credentials", "Back home")) + \
         f'<div class="wrap section"><div class="grid">{cards}</div></div>'
     page("/certifications/", "Certifications — Saif Islam", "Saif Islam’s certifications, including Odoo 19 and Odoo 18 Functional Certification.", main)
 
 
 def tutorials():
-    cards = "".join(f"""<a class="card" href="{t['url']}" target="_blank" rel="noopener">
-<img class="thumb" src="{t['cover']}" alt="" loading="lazy" width="1200" height="675">
-<span class="mono muted" style="font-size:12px">▶ YOUTUBE</span><span class="card-title" style="font-size:20px">{e(t['title'])}</span><span class="card-cta">Watch on YouTube ↗</span></a>""" for t in TUTORIALS)
-    main = hero("Media · Tutorials", "Watch & learn.", "Short video walkthroughs on Odoo development. Click a card to watch on YouTube.", ("/", "Back home")) + \
-        f'<div class="wrap section"><div class="grid">{cards}</div></div>'
-    page("/tutorials/", "Tutorials — Saif Islam", "Free Odoo development video tutorials by Saif Islam.", main)
+    play = ('<span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">'
+            '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>')
+    f, rest = TUTORIALS[0], TUTORIALS[1:]
+    feat = f"""<a class="vfeat" href="{f['url']}" target="_blank" rel="noopener" data-video="{f['url'].rsplit('/', 1)[-1]}" data-title="{e(f['title'])}">
+<span class="vthumb"><img src="{f['cover']}" alt="" loading="eager">{play}</span>
+<span class="vfeat-text"><span class="pill">FEATURED · FREE COURSE</span><span class="vfeat-h">{e(f['title'])}</span>
+<span style="color:#C9D0C6;font-size:17px">Start here: Odoo module development from scratch, step by step.</span>
+<span class="tfeat-cta">Watch now ▶</span></span></a>"""
+    cards = "".join(f"""<a class="vcard" href="{t['url']}" target="_blank" rel="noopener" data-video="{t['url'].rsplit('/', 1)[-1]}" data-title="{e(t['title'])}">
+<span class="vthumb"><img src="{t['cover']}" alt="" loading="lazy">{play}</span>
+<span class="mono muted" style="font-size:12px;letter-spacing:.06em">{i:02d} · YOUTUBE</span>
+<span class="vcard-h">{e(t['title'])}</span></a>""" for i, t in enumerate(rest, 2))
+    main = hero2("Media · Tutorials", "Watch &amp; <em>learn.</em>",
+                 "Short video walkthroughs on Odoo development. Click any video to watch it right here.", "play.", ("/", "Back home")) + \
+        f'<div class="wrap section">{feat}<div class="vgrid">{cards}</div></div>' + \
+        cta_band("Want hands-on training for your team?", "I train teams on Odoo development, QWeb reporting and day-to-day use, so the system doesn’t depend on one person.")
+    main += """<div class="vbox" hidden role="dialog" aria-modal="true" aria-label="Video player"><div class="vbox-in">
+<div class="vbox-bar"><strong data-vtitle></strong><span style="display:flex;align-items:center;gap:16px"><a data-vlink target="_blank" rel="noopener">Open on YouTube ↗</a><button type="button" class="vbox-close" aria-label="Close video">×</button></span></div>
+<div class="vbox-frame"></div></div></div>"""
+    page("/tutorials/", "Tutorials — Saif Islam", "Free Odoo development video tutorials by Saif Islam.", main,
+         scripts='<script src="/assets/js/pages.js" defer></script>\n')
 
 
 # ---------------------------------------------------------------- blog: "the journal"

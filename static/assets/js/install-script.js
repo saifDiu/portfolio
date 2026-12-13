@@ -1,15 +1,13 @@
-// Odoo install-script generator: runs fully in the browser.
-// Sizing rules match the original saifislam.online tool.
+// Odoo install-script generator: a live configurator that runs fully in the browser.
+// Sizing rules match the original saifislam.online tool (verified byte-for-byte).
 (function () {
   var root = document.querySelector('[data-install-tool]');
   if (!root) return;
   var OS = { ubuntu_24_04: 'Ubuntu 24.04 LTS', ubuntu_22_04: 'Ubuntu 22.04 LTS', debian_12: 'Debian 12', debian_11: 'Debian 11' };
   var form = root.querySelector('form');
-  var steps = root.querySelectorAll('[data-step]');
   var errorEl = root.querySelector('[data-error]');
-  var templatePromise = null, script = '', filename = '';
+  var template = null, script = '', filename = '';
 
-  function show(step) { steps.forEach(function (el) { el.hidden = el.getAttribute('data-step') !== step; }); }
   function mb(n) { return n >= 2048 ? '2GB' : n + 'MB'; }
 
   function size(cpu, ram, storage) {
@@ -35,11 +33,15 @@
     };
   }
 
-  function row(icon, label, value) {
-    var d = document.createElement('div'); d.className = 'sum-row';
-    d.innerHTML = '<span class="ic" aria-hidden="true"></span><span><span class="lb"></span><span class="vl"></span></span>';
-    d.querySelector('.ic').textContent = icon; d.querySelector('.lb').textContent = label; d.querySelector('.vl').textContent = value;
-    return d;
+  function render(tpl, v, os, cpu, ram, storage, s) {
+    var vals = {
+      V: v, OS_LABEL: OS[os], CPU: cpu, RAM: ram, STORAGE: storage,
+      WARNINGS: s.warnings.map(function (w) { return '\n# WARNING: ' + w; }).join(''),
+      WORKERS: s.workers, MAXCONN: s.maxconn, SWAPDEF: s.swapDefault, SWAPSIZE: s.swapSize,
+      SWAPG: parseInt(s.swapSize, 10), SWAPMB: parseInt(s.swapSize, 10) * 1024, BACKUP: s.backup,
+      SHBUF: s.shbuf, CACHE: s.cache, MAINT: s.maint, WORKMEM: s.workmem
+    };
+    return tpl.replace(/\{\{([A-Z_]+)\}\}/g, function (_, k) { return vals[k]; });
   }
 
   var KW = 'if|then|else|elif|fi|for|while|until|do|done|case|esac|function|local|declare|return|exit|break|continue|in|select|time|trap|export|readonly|set|unset';
@@ -58,59 +60,90 @@
     }).join('\n');
   }
 
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
+  var tuneEl = root.querySelector('[data-sum-out]');
+  var prev = {};
+  function tune(label, value, key) {
+    var d = document.createElement('div');
+    d.innerHTML = '<span class="lb"></span><span class="vl"></span>';
+    d.querySelector('.lb').textContent = label;
+    var vl = d.querySelector('.vl'); vl.textContent = value;
+    if (prev[key] !== undefined && prev[key] !== value) {
+      vl.classList.add('flash'); setTimeout(function () { vl.classList.remove('flash'); }, 700);
+    }
+    prev[key] = value;
+    return d;
+  }
+
+  var dl = root.querySelector('[data-download]'), cp = root.querySelector('[data-copy]');
+  function update() {
     errorEl.hidden = true;
     var f = form.elements;
     var os = f.os.value, v = f.odoo_version.value;
     var cpu = parseInt(f.cpu_cores.value, 10), ram = parseInt(f.ram_gb.value, 10), storage = parseInt(f.storage_gb.value, 10);
-    if (!OS[os] || !/^(17|18|19)$/.test(v) || !(cpu >= 1 && cpu <= 128) || !(ram >= 1 && ram <= 1024) || !(storage >= 5 && storage <= 10000)) {
-      errorEl.textContent = 'Please fill in all fields with valid values.'; errorEl.hidden = false; return;
+    root.querySelectorAll('[data-preset]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === [cpu, ram, storage].join(',')));
+    });
+    var valid = OS[os] && /^(17|18|19)$/.test(v) && cpu >= 1 && cpu <= 128 && ram >= 1 && ram <= 1024 && storage >= 5 && storage <= 10000;
+    dl.disabled = cp.disabled = !valid;
+    if (!valid) {
+      errorEl.textContent = 'Please use 1–128 CPU cores, 1–1024 GB RAM and 5–10000 GB storage.'; errorEl.hidden = false; return;
     }
     var s = size(cpu, ram, storage);
-    templatePromise = templatePromise || fetch('/assets/tools/odoo-install-template.sh').then(function (r) {
-      if (!r.ok) throw new Error(r.status); return r.text();
-    });
-    templatePromise.then(function (tpl) {
-      var vals = {
-        V: v, OS_LABEL: OS[os], CPU: cpu, RAM: ram, STORAGE: storage,
-        WARNINGS: s.warnings.map(function (w) { return '\n# WARNING: ' + w; }).join(''),
-        WORKERS: s.workers, MAXCONN: s.maxconn, SWAPDEF: s.swapDefault, SWAPSIZE: s.swapSize, SWAPG: parseInt(s.swapSize, 10), SWAPMB: parseInt(s.swapSize, 10) * 1024, BACKUP: s.backup,
-        SHBUF: s.shbuf, CACHE: s.cache, MAINT: s.maint, WORKMEM: s.workmem
-      };
-      script = tpl.replace(/\{\{([A-Z_]+)\}\}/g, function (_, k) { return vals[k]; });
-      filename = 'install_odoo' + v + '.sh';
-
-      var inp = root.querySelector('[data-sum-in]'), outp = root.querySelector('[data-sum-out]');
-      inp.replaceChildren(row('🖥️', 'OS', OS[os]), row('🧩', 'Odoo version', 'Odoo ' + v), row('⚙️', 'CPU', cpu + ' vCPU'), row('🧠', 'RAM', ram + ' GB'), row('💾', 'Storage', storage + ' GB free'));
-      outp.replaceChildren(row('🧵', 'Workers', s.workers + ' + ' + s.cron + ' cron (' + s.total + ' total)'), row('📈', 'Estimated Odoo RAM', s.odooRam), row('🐘', 'Postgres shared_buffers', s.shbuf), row('🗃️', 'Postgres cache size', s.cache), row('💤', 'Swap file', s.swap), row('🗄️', 'Backup retention', s.backup + ' days'));
-      var warn = root.querySelector('[data-warn]');
-      warn.textContent = s.warnings.map(function (w) { return '⚠ ' + w; }).join('\n');
-      warn.hidden = !s.warnings.length;
+    tuneEl.replaceChildren(
+      tune('Workers', s.workers + ' + ' + s.cron + ' cron', 'w'),
+      tune('Odoo RAM (est.)', s.odooRam, 'r'),
+      tune('shared_buffers', s.shbuf, 'sb'),
+      tune('Postgres cache', s.cache, 'c'),
+      tune('work_mem', s.workmem, 'wm'),
+      tune('db_maxconn', String(s.maxconn), 'mc'),
+      tune('Swap file', s.swap, 'sw'),
+      tune('Backups kept', s.backup + ' days', 'b'));
+    var warn = root.querySelector('[data-warn]');
+    warn.textContent = s.warnings.map(function (w) { return '⚠ ' + w; }).join('\n');
+    warn.hidden = !s.warnings.length;
+    filename = 'install_odoo' + v + '.sh';
+    root.querySelectorAll('[data-filename]').forEach(function (el) { el.textContent = filename; });
+    if (template) {
+      script = render(template, v, os, cpu, ram, storage, s);
       root.querySelector('[data-code]').innerHTML = highlight(script);
-      root.querySelectorAll('[data-filename]').forEach(function (el) { el.textContent = filename; });
-      show('preview');
-    }).catch(function () {
-      errorEl.textContent = 'Could not load the script template. Please refresh and try again.'; errorEl.hidden = false;
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); });
+  root.querySelectorAll('[data-preset]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.getAttribute('data-preset').split(',');
+      form.elements.cpu_cores.value = p[0]; form.elements.ram_gb.value = p[1]; form.elements.storage_gb.value = p[2];
+      update();
     });
   });
 
-  root.querySelector('[data-back]').addEventListener('click', function () { show('form'); });
-  root.querySelector('[data-reset]').addEventListener('click', function () { form.reset(); show('form'); });
-
-  var copyBtn = root.querySelector('[data-copy]');
-  copyBtn.addEventListener('click', function () {
-    navigator.clipboard.writeText(script).then(function () {
-      var o = copyBtn.textContent; copyBtn.textContent = '✓ Copied!';
-      setTimeout(function () { copyBtn.textContent = o; }, 1800);
-    }, function () { alert('Could not copy automatically. Please select the script and copy it manually.'); });
+  var term = root.querySelector('.term-lg'), exp = root.querySelector('[data-expand]');
+  exp.addEventListener('click', function () {
+    var open = term.classList.toggle('is-open');
+    exp.setAttribute('aria-expanded', String(open));
+    exp.textContent = open ? 'Collapse' : 'Show full script';
   });
 
-  root.querySelector('[data-download]').addEventListener('click', function () {
+  cp.addEventListener('click', function () {
+    navigator.clipboard.writeText(script).then(function () {
+      var o = cp.textContent; cp.textContent = '✓ Copied'; setTimeout(function () { cp.textContent = o; }, 1600);
+    }, function () { errorEl.textContent = 'Could not copy automatically. Select the script below and copy it.'; errorEl.hidden = false; });
+  });
+  dl.addEventListener('click', function () {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([script], { type: 'text/x-sh' }));
     a.download = filename; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    show('success');
+    root.querySelector('[data-done]').hidden = false;
+  });
+
+  update();
+  fetch('/assets/tools/odoo-install-template.sh').then(function (r) {
+    if (!r.ok) throw new Error(r.status); return r.text();
+  }).then(function (t) { template = t; update(); }).catch(function () {
+    errorEl.textContent = 'Could not load the script template. Please refresh and try again.'; errorEl.hidden = false;
   });
 })();

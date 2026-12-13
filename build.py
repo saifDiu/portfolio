@@ -268,21 +268,100 @@ def projects():
 
 
 # ---------------------------------------------------------------- experience / certs / tutorials
+def hero2(eyebrow, title_html, lead="", watermark="", back=None, extra=""):
+    """Inner-page hero in the home page's language: mono eyebrow, huge headline, outlined watermark."""
+    b = f'<a class="back" href="{back[0]}">← {e(back[1])}</a>' if back else ""
+    lead_html = f'<p class="lead">{lead}</p>' if lead else ""
+    wm = f'<span class="hero2-wm" aria-hidden="true">{e(watermark)}</span>' if watermark else ""
+    return f"""<section class="hero2"><div class="wrap hero2-in">
+<div class="hero2-text">{b}<span class="eyebrow">{e(eyebrow)}</span><h1 class="hero2-h">{title_html}</h1>{lead_html}{extra}</div>{wm}
+</div></section>"""
+
+
+MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+
+
+def parse_period(period):
+    a, b = [x.strip() for x in period.split("—")]
+    ma, ya = a.split(); start = (int(ya), MONTHS[ma])
+    if b.lower() == "present":
+        t = datetime.date.today(); end = (t.year, t.month)
+    else:
+        mb, yb = b.split(); end = (int(yb), MONTHS[mb])
+    return start, end
+
+
+def months_between(s, en):
+    return (en[0] - s[0]) * 12 + (en[1] - s[1]) + 1
+
+
+def fmt_duration(n):
+    y, m = divmod(n, 12)
+    parts = ([f"{y} yr" + ("s" if y > 1 else "")] if y else []) + ([f"{m} mo" + ("s" if m > 1 else "")] if m else [])
+    return " ".join(parts) or "1 mo"
+
+
+# ---------------------------------------------------------------- experience: "the changelog"
 def experience():
-    items = ""
+    roles = []
     for x in EXPERIENCE:
-        pts = "".join(f"<li><strong>{e(a)}:</strong> {e(b)}</li>" if a else f"<li>{e(b)}</li>" for a, b in x["points"])
-        cur = '<span class="live">CURRENT ROLE</span>' if x.get("current") else ""
-        items += f"""<li>
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start">
-<div class="row"><span class="icon-box" aria-hidden="true">{e(x['badge'])}</span><div style="display:flex;flex-direction:column;gap:2px">{cur}<span style="font-weight:800;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-0.02em">{e(x['role'])}</span><span class="muted" style="font-size:16px">{e(x['company'])} · {e(x['location'])}</span></div></div>
-<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="mono" style="font-size:15px;font-weight:500;color:#EEF0E9;background:{'#D9481F' if x.get('current') else '#18211C'};padding:6px 14px;border-radius:10px">{e(x['version'])}</span><span class="mono muted" style="font-size:13px">{e(x['period'])}</span></div>
-</div>
-<ul>{pts}</ul>
-</li>"""
-    main = hero("Experience", "Full work history.", "Every role, current position first.", ("/", "Back home")) + \
-        f'<div class="wrap section"><ol class="timeline">{items}</ol></div>' + cta_band("Need someone who has done this before?")
-    page("/experience/", "Experience — Saif Islam", "Saif Islam’s work history: Lead Consultant at Appsgate (Dubai), Odoo Technical Lead, Python & Odoo software engineer.", main)
+        s, en = parse_period(x["period"])
+        roles.append(dict(x, start=s, end=en, months=months_between(s, en)))
+    first = min(r["start"] for r in roles); last = max(r["end"] for r in roles)
+    span = months_between(first, last)
+    total_years = span // 12
+    countries = len({r["location"].split(",")[-1].strip() for r in roles})
+
+    # proportional version rail, oldest → newest
+    segs = ""
+    for r in sorted(roles, key=lambda r: r["start"]):
+        left = (months_between(first, r["start"]) - 1) / span * 100
+        width = r["months"] / span * 100
+        segs += (f'<a class="rail-seg{" is-now" if r.get("current") else ""}" href="#{r["version"].replace(".", "-")}" '
+                 f'style="left:{left:.2f}%;width:{width:.2f}%"><span class="rail-v">{e(r["version"])}</span>'
+                 f'<span class="rail-r">{e(r["role"])}</span></a>')
+    years = "".join(f'<span style="left:{max(0, months_between(first, (y, 1)) - 1) / span * 100:.2f}%">{y}</span>'
+                    for y in range(first[0], last[0] + 1))
+    rail = f'<div class="rail" aria-label="Career timeline"><div class="rail-track">{segs}</div><div class="rail-years">{years}</div></div>'
+
+    releases = ""
+    for r in roles:
+        anchor = r["version"].replace(".", "-")
+        titled = [p for p in r["points"] if p[0]]
+        plain = [p for p in r["points"] if not p[0]]
+        body = ""
+        if titled:
+            body += '<div class="notes-grid">' + "".join(
+                f'<div class="note"><span class="note-k">{e(a)}</span><span class="note-v">{e(b)}</span></div>' for a, b in titled) + "</div>"
+        if plain:
+            body += '<ul class="changes">' + "".join(f"<li>{e(b)}</li>" for _, b in plain) + "</ul>"
+        tag = '<span class="live">LATEST · CURRENT ROLE</span>' if r.get("current") else f'<span class="mono muted" style="font-size:12px;letter-spacing:.06em">RELEASED {r["start"][0]}</span>'
+        releases += f"""<article class="release{' is-now' if r.get('current') else ''}" id="{anchor}">
+<aside class="release-side"><span class="release-v">{e(r['version'])}</span><span class="mono muted" style="font-size:13px">{e(r['period'])}</span><span class="mono muted" style="font-size:13px">{fmt_duration(r['months'])}</span></aside>
+<div class="release-main">
+{tag}
+<h2 class="release-h">{e(r['role'])}</h2>
+<div class="release-meta"><span class="icon-box" aria-hidden="true">{e(r['badge'])}</span><span><strong>{e(r['company'])}</strong><br><span class="muted">{e(r['location'])}</span></span></div>
+{body}
+</div></article>"""
+
+    stack = "".join(f'<span class="chip">{e(s)}</span>' for s in SITE.get("stack", []))
+    stats = f"""<div class="kpis"><div><span class="kpi-n">{total_years}+</span><span class="kpi-l">years shipping</span></div>
+<div><span class="kpi-n">{len(roles)}</span><span class="kpi-l">major versions</span></div>
+<div><span class="kpi-n">{countries}</span><span class="kpi-l">countries worked in</span></div>
+<div><span class="kpi-n">{e(roles[0]['version'])}</span><span class="kpi-l">current release</span></div></div>"""
+
+    main = hero2("02 — Experience · Full history", 'The <em>changelog.</em>',
+                 "Every role I’ve shipped, newest first, written like release notes. Each version added something the next one needed.",
+                 roles[0]["version"], ("/#work", "Back home")) + \
+        f"""<div class="wrap">{rail}{stats}</div>
+<div class="wrap releases">{releases}</div>
+<section class="wrap stack-sec"><div class="sec-head"><span class="eyebrow">Toolkit</span><h2 class="h2">What I build with.</h2></div><div class="chips">{stack}</div>
+<div class="sec-links"><a href="/certifications/">Certifications →</a><a href="/projects/">Case studies →</a></div></section>""" + \
+        cta_band("Need someone who has done this before?")
+    page("/experience/", "Experience — Saif Islam",
+         "Saif Islam’s work history as a changelog: Lead Consultant at Appsgate (Dubai), Odoo Technical Lead, Python & Odoo software engineer.",
+         main, scripts='<script src="/assets/js/pages.js" defer></script>\n')
 
 
 def certifications():
@@ -308,94 +387,159 @@ def tutorials():
     page("/tutorials/", "Tutorials — Saif Islam", "Free Odoo development video tutorials by Saif Islam.", main)
 
 
-# ---------------------------------------------------------------- blog
+# ---------------------------------------------------------------- blog: "the journal"
+def slugify(s):
+    return re.sub(r"[^a-z0-9]+", "-", html.unescape(re.sub(r"<[^>]+>", "", s)).lower()).strip("-")[:60]
+
+
+def with_heading_ids(body):
+    toc, seen = [], set()
+
+    def rep(m):
+        level, inner = m.group(1), m.group(2)
+        sid = slugify(inner) or "section"
+        while sid in seen:
+            sid += "-2"
+        seen.add(sid)
+        if level == "2":
+            toc.append((sid, html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()))
+        return f'<h{level} id="{sid}">{inner}</h{level}>'
+    body = re.sub(r"<h([23])>(.*?)</h\1>", rep, body, flags=re.S)
+    return body, toc
+
+
 def blog():
-    cats = sorted({p["category"] for p in POSTS})
-    filt = '<div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter by category">' + \
-        '<button type="button" class="btn-dark" data-cat="">All</button>' + \
-        "".join(f'<button type="button" class="btn-ghost" data-cat="{e(c)}">{e(c)}</button>' for c in cats) + "</div>"
-    cards = "".join(f"""<a class="card" href="/blog/{p['slug']}/" data-category="{e(p['category'])}">
-{f'<img class="thumb" src="{p["cover"]}" alt="" loading="lazy">' if p.get('cover') else ''}
-<span class="mono muted" style="font-size:12px;letter-spacing:.06em">{e(p['category'].upper())} · {e(p['date'])} · {p['minutes']} MIN</span>
-<span class="card-title">{e(p['title'])}</span><span class="card-text">{e(p['excerpt'])}</span><span class="card-cta">Read the note →</span></a>""" for p in POSTS)
-    js = """<script>
-document.querySelectorAll('[data-cat]').forEach(function(b){b.addEventListener('click',function(){
-var c=b.getAttribute('data-cat');document.querySelectorAll('[data-cat]').forEach(function(x){x.className=x===b?'btn-dark':'btn-ghost'});
-document.querySelectorAll('[data-category]').forEach(function(a){a.hidden=!!c&&a.getAttribute('data-category')!==c});});});
-</script>
-"""
-    main = hero("The journal", "Notes & essays.", "Practical writing on Odoo development, implementation and the space between them.", ("/", "Back home")) + \
-        f'<div class="wrap section">{filt}<div class="grid">{cards}</div></div>'
-    page("/blog/", "Blog — Saif Islam", "Notes and essays on Odoo development and implementation by Saif Islam.", main, scripts=js, priority="0.8")
+    cats = {}
+    for p in POSTS:
+        cats[p["category"]] = cats.get(p["category"], 0) + 1
+    chips = f'<button type="button" class="fchip" aria-pressed="true" data-cat="">All <span>{len(POSTS)}</span></button>' + "".join(
+        f'<button type="button" class="fchip" aria-pressed="false" data-cat="{e(c)}">{e(c.replace("Odoo ", ""))} <span>{n}</span></button>'
+        for c, n in sorted(cats.items()))
+    f = POSTS[0]
+    featured = f"""<a class="jfeat" href="/blog/{f['slug']}/" data-category="{e(f['category'])}" data-text="{e((f['title'] + ' ' + f['excerpt']).lower())}">
+<div class="jfeat-text"><span class="mono" style="font-size:12px;color:#A9B3AB;letter-spacing:.06em">LATEST · {e(f['category'].upper())} · {f['minutes']} MIN READ</span>
+<span class="jfeat-h">{e(f['title'])}</span><span style="font-size:17px;color:#C9D0C6">{e(f['excerpt'])}</span>
+<span class="jfeat-cta">Read the note {ARROW}</span></div>
+{f'<img src="{f["cover"]}" alt="" loading="eager">' if f.get('cover') else ''}</a>"""
+    rows = "".join(f"""<a class="jrow" href="/blog/{p['slug']}/" data-category="{e(p['category'])}" data-text="{e((p['title'] + ' ' + p['excerpt']).lower())}">
+<span class="jrow-date mono"><time datetime="{p['iso']}">{e(p['date'])}</time></span>
+<span class="jrow-main"><span class="jrow-h">{e(p['title'])}</span><span class="jrow-x">{e(p['excerpt'])}</span></span>
+<span class="jrow-meta mono">{e(p['category'].replace('Odoo ', ''))}<br>{p['minutes']} min</span>
+{f'<img class="jrow-img" src="{p["cover"]}" alt="" loading="lazy">' if p.get('cover') else ''}
+</a>""" for p in POSTS[1:])
+    tools = f"""<div class="jbar"><div class="fchips" role="group" aria-label="Filter by category">{chips}</div>
+<label class="jsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span class="sr">Search notes</span><input type="search" placeholder="Search notes…" data-jsearch></label></div>"""
+    main = hero2("06 — Notes · The journal", "Things I <em>write.</em>",
+                 "Practical notes on Odoo development and implementation, from real client work. No fluff, no filler.",
+                 "notes.", ("/#notes", "Back home")) + \
+        f"""<div class="wrap journal">{tools}{featured}<div class="jlist">{rows}</div>
+<p class="jempty" hidden>No notes match that. Try another word or category.</p></div>""" + \
+        cta_band("Want this done right on your Odoo?")
+    page("/blog/", "Blog — Saif Islam", "Notes and essays on Odoo development and implementation by Saif Islam.", main,
+         scripts='<script src="/assets/js/pages.js" defer></script>\n', priority="0.8")
+
     for i, p in enumerate(POSTS):
         newer = POSTS[i - 1] if i > 0 else None
         older = POSTS[i + 1] if i + 1 < len(POSTS) else None
+        body, toc = with_heading_ids(p["body"])
+        toc_html = ""
+        if len(toc) >= 2:
+            toc_html = '<nav class="toc" aria-label="On this page"><span class="toc-k mono">On this page</span><ol>' + \
+                "".join(f'<li><a href="#{sid}">{e(t)}</a></li>' for sid, t in toc) + "</ol></nav>"
         nav = ""
         if older:
-            nav += f'<a class="card" href="/blog/{older["slug"]}/"><span class="mono muted" style="font-size:12px">← OLDER</span><span class="card-title" style="font-size:18px">{e(older["title"])}</span></a>'
+            nav += f'<a class="pnav" href="/blog/{older["slug"]}/"><span class="mono muted">← Older</span><span>{e(older["title"])}</span></a>'
         if newer:
-            nav += f'<a class="card" href="/blog/{newer["slug"]}/" style="text-align:right"><span class="mono muted" style="font-size:12px">NEWER →</span><span class="card-title" style="font-size:18px">{e(newer["title"])}</span></a>'
+            nav += f'<a class="pnav pnav-r" href="/blog/{newer["slug"]}/"><span class="mono muted">Newer →</span><span>{e(newer["title"])}</span></a>'
+        url = f"{SITE['url']}/blog/{p['slug']}/"
+        share = (f'<a href="https://www.linkedin.com/sharing/share-offsite/?url={url}" target="_blank" rel="noopener">LinkedIn</a>'
+                 f'<a href="https://x.com/intent/post?url={url}&text={html.escape(p["title"])}" target="_blank" rel="noopener">X</a>'
+                 f'<button type="button" data-copy-link="{url}">Copy link</button>')
         sub = f'<p class="lead">{e(p["subtitle"])}</p>' if p.get("subtitle") else ""
-        cover = f'<img class="article-cover" src="{p["cover"]}" alt="">' if p.get("cover") else ""
+        cover = f'<img class="post-cover" src="{p["cover"]}" alt="">' if p.get("cover") else ""
         ld = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "datePublished": p["iso"],
               "author": {"@type": "Person", "name": SITE["name"], "url": SITE["url"]},
-              "image": SITE["url"] + p["cover"] if p.get("cover") else None, "mainEntityOfPage": f"{SITE['url']}/blog/{p['slug']}/"}
-        main = f"""<article class="article"><div class="article-head"><a class="back" href="/blog/">← All notes</a>
-<span class="eyebrow">{e(p['category'])} · {p['minutes']} min read</span><h1 class="h1" style="font-size:clamp(34px,4.6vw,56px);line-height:1.05">{e(p['title'])}</h1>{sub}
-<span class="mono muted" style="font-size:13px">By Saif Islam · <time datetime="{p['iso']}">{e(p['date'])}</time></span></div>
-{cover}<div class="prose">{p['body']}</div>
-<div class="post-nav">{nav}</div></article>
+              "image": SITE["url"] + p["cover"] if p.get("cover") else None, "mainEntityOfPage": url}
+        main = f"""<div class="progress" aria-hidden="true"><span></span></div>
+<header class="wrap post-head"><a class="back" href="/blog/">← All notes</a>
+<span class="eyebrow">{e(p['category'])} · {p['minutes']} min read</span>
+<h1 class="post-h">{e(p['title'])}</h1>{sub}
+<div class="byline"><span class="avatar" aria-hidden="true">SI</span><span><strong>Saif Islam</strong><br><span class="mono muted" style="font-size:13px"><time datetime="{p['iso']}">{e(p['date'])}</time> · Lead Consultant, Appsgate</span></span></div>
+</header>
+<div class="wrap">{cover}</div>
+<div class="wrap post-grid{' no-toc' if not toc_html else ''}">
+<aside class="post-aside">{toc_html}<div class="share"><span class="toc-k mono">Share</span>{share}</div></aside>
+<article class="prose" data-article>{body}</article>
+</div>
+<div class="wrap post-end">
+<div class="author"><span class="avatar avatar-lg" aria-hidden="true">SI</span><div><span class="mono muted" style="font-size:12px;letter-spacing:.06em">WRITTEN BY</span><strong style="display:block;font-size:22px">Saif Islam</strong><span class="muted">Lead Odoo consultant in Dubai. I implement Odoo by day and build products by night, and I write down what I learn.</span>
+<div class="sec-links" style="padding-top:10px"><a href="/experience/">Experience →</a><a href="{SITE['linkedin']}" target="_blank" rel="noopener">LinkedIn ↗</a></div></div></div>
+<div class="pnavs">{nav}</div></div>
 <script type="application/ld+json">{json.dumps(ld)}</script>""" + cta_band("Want this done right on your Odoo?")
-        page(f"/blog/{p['slug']}/", f"{p['title']} — Saif Islam", p["excerpt"], main, image=p.get("cover"))
+        page(f"/blog/{p['slug']}/", f"{p['title']} — Saif Islam", p["excerpt"], main, image=p.get("cover"),
+             scripts='<script src="/assets/js/pages.js" defer></script>\n')
 
 
 # ---------------------------------------------------------------- tools
+TERMINAL = """<div class="term" aria-hidden="true"><div class="term-bar"><i></i><i></i><i></i><span>root@server: ~</span></div>
+<pre class="term-body" data-typer>$ sudo bash install_odoo19.sh
+<span class="t-c">==> Odoo 19 Production Docker Installer</span>
+<span class="t-d">  OS ............ Ubuntu 24.04 LTS</span>
+<span class="t-d">  Workers ....... 4 + 1 cron</span>
+<span class="t-d">  shared_buffers  618MB</span>
+<span class="t-d">  Nginx + SSL ... ready</span>
+<span class="t-ok">✓ Odoo is live on :8069</span></pre></div>"""
+
+
 def tools():
-    main = hero("Tools", "Free tools, built by me.", "Small, useful things I’ve built along the way. New ones added regularly.", ("/", "Back home")) + \
-        f"""<div class="wrap section"><div class="grid">
-<a class="card dark" href="/tools/odoo-install-script/"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:28px" aria-hidden="true">🛠️</span><span class="pill">LIVE · FREE</span></div>
-<span class="card-title">Odoo install script generator</span><span class="card-text">Get a production Docker install script for Odoo, pre-tuned for your OS, Odoo version and server specs.</span><span class="card-cta">Open tool →</span></a>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:28px" aria-hidden="true">🧾</span><span class="tag">COMING SOON</span></div><span class="card-title">QWeb report starter kit</span><span class="card-text">Clean invoice and statement templates to fork for your own reports.</span></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:28px" aria-hidden="true">⌨️</span><span class="tag">COMING SOON</span></div><span class="card-title">Server action cheat sheet</span><span class="card-text">What works inside safe_eval, what doesn’t, and the batch-safe patterns.</span></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:28px" aria-hidden="true">✅</span><span class="tag">COMING SOON</span></div><span class="card-title">Go-live readiness checklist</span><span class="card-text">The list I run before every Odoo cut-over, as a printable sheet.</span></div>
-</div></div>"""
-    page("/tools/", "Tools — Saif Islam", "Free tools for the Odoo community, including a production Odoo install script generator.", main)
+    soon = [("🧾", "QWeb report starter kit", "Clean invoice and statement templates to fork for your own reports."),
+            ("⌨️", "Server action cheat sheet", "What works inside safe_eval, what doesn’t, and the batch-safe patterns."),
+            ("✅", "Go-live readiness checklist", "The list I run before every Odoo cut-over, as a printable sheet.")]
+    soon_html = "".join(f"""<div class="soon"><div style="display:flex;justify-content:space-between;align-items:center"><span class="soon-ic" aria-hidden="true">{ic}</span><span class="tag">COMING SOON</span></div>
+<span class="card-title" style="font-size:20px">{e(t)}</span><span class="card-text">{e(d)}</span></div>""" for ic, t, d in soon)
+    main = hero2("06 — Tools & downloads", "Things I make <em>free.</em>",
+                 "Small, useful tools for the Odoo community. Everything runs in your browser: no sign-up, no email gate.",
+                 "tools.", ("/#notes", "Back home")) + \
+        f"""<div class="wrap section">
+<a class="tfeat" href="/tools/odoo-install-script/">
+<div class="tfeat-text"><span class="pill">LIVE · FREE</span><span class="tfeat-h">Odoo install script generator</span>
+<span style="color:#C9D0C6;font-size:17px">A production Docker install script for Odoo 17, 18 or 19 on Ubuntu or Debian: workers, Postgres memory, swap, Nginx, optional free SSL and daily backups, pre-tuned for your server.</span>
+<span class="tfeat-cta">Open the generator {ARROW}</span></div>
+{TERMINAL}</a>
+<div class="sec-head" style="padding-top:32px"><span class="eyebrow">In the workshop</span><h2 class="h2">Coming next.</h2></div>
+<div class="soon-grid">{soon_html}</div>
+</div>"""
+    page("/tools/", "Tools — Saif Islam", "Free tools for the Odoo community, including a production Odoo install script generator.", main,
+         scripts='<script src="/assets/js/pages.js" defer></script>\n')
 
-    opts = lambda pairs: "".join(f'<option value="{v}">{t}</option>' for v, t in pairs)
-    main = hero("Tools · Odoo install script", "Get your custom install script.",
-                "Tell me your server’s specs. The workers, Postgres memory and swap settings are pre-tuned before you download. Everything runs in your browser.", ("/tools/", "All tools")) + \
+    def seg(name, opts, checked):
+        return "".join(f'<label class="seg"><input type="radio" name="{name}" value="{v}"{" checked" if v == checked else ""}><span>{t}</span></label>' for v, t in opts)
+    main = hero2("Tools · Odoo install script", "Your server, <em>pre-tuned.</em>",
+                 "Pick your OS, Odoo version and server size. The settings re-tune as you type. Everything runs in your browser.",
+                 "bash", ("/tools/", "All tools")) + \
         f"""<div class="wrap section" data-install-tool>
-<div data-step="form" class="card" style="padding:clamp(24px,3.5vw,40px);gap:22px">
-<form novalidate style="display:flex;flex-direction:column;gap:22px">
+<div class="cfg">
+<form class="cfg-form" novalidate>
+<fieldset class="cfg-step"><legend><span class="step-n">1</span>Operating system</legend><div class="segs">{seg("os", [("ubuntu_24_04", "Ubuntu 24.04"), ("ubuntu_22_04", "Ubuntu 22.04"), ("debian_12", "Debian 12"), ("debian_11", "Debian 11")], "ubuntu_24_04")}</div></fieldset>
+<fieldset class="cfg-step"><legend><span class="step-n">2</span>Odoo version</legend><div class="segs">{seg("odoo_version", [("19", "Odoo 19"), ("18", "Odoo 18"), ("17", "Odoo 17")], "19")}</div></fieldset>
+<fieldset class="cfg-step"><legend><span class="step-n">3</span>Server size</legend>
+<div class="presets" role="group" aria-label="Presets"><button type="button" data-preset="2,4,40">Small<span>2 vCPU · 4 GB</span></button><button type="button" data-preset="4,8,80">Medium<span>4 vCPU · 8 GB</span></button><button type="button" data-preset="8,32,200">Large<span>8 vCPU · 32 GB</span></button></div>
 <div class="fields">
-<label class="field">Operating system<select name="os" required>{opts([("ubuntu_24_04", "Ubuntu 24.04 LTS"), ("ubuntu_22_04", "Ubuntu 22.04 LTS"), ("debian_12", "Debian 12"), ("debian_11", "Debian 11")])}</select></label>
-<label class="field">Odoo version<select name="odoo_version" required>{opts([("19", "Odoo 19"), ("18", "Odoo 18"), ("17", "Odoo 17")])}</select></label>
-</div>
-<div class="fields">
-<label class="field">CPU cores<input type="number" name="cpu_cores" min="1" max="128" step="1" placeholder="2" required inputmode="numeric"></label>
-<label class="field">RAM (GB)<input type="number" name="ram_gb" min="1" max="1024" step="1" placeholder="4" required inputmode="numeric"></label>
-<label class="field">Free storage (GB)<input type="number" name="storage_gb" min="5" max="10000" step="1" placeholder="40" required inputmode="numeric"></label>
-</div>
-<p data-error role="alert" hidden style="margin:0;color:#B23A15;font-size:14px"></p>
-<div><button type="submit" class="btn-accent">Preview my script {ARROW}</button></div>
-</form></div>
-
-<div data-step="preview" hidden style="display:flex;flex-direction:column;gap:24px">
-<div class="tool">
-<div class="card"><span class="mono muted" style="font-size:12px">🖥️ YOUR SERVER</span><div class="sum" data-sum-in></div></div>
-<div class="card"><span class="mono muted" style="font-size:12px">⚡ AUTO-TUNED FOR YOU</span><div class="sum" data-sum-out></div></div>
-</div>
+<label class="field">CPU cores<input type="number" name="cpu_cores" min="1" max="128" step="1" value="2" required inputmode="numeric"></label>
+<label class="field">RAM (GB)<input type="number" name="ram_gb" min="1" max="1024" step="1" value="4" required inputmode="numeric"></label>
+<label class="field">Free storage (GB)<input type="number" name="storage_gb" min="5" max="10000" step="1" value="40" required inputmode="numeric"></label>
+</div></fieldset>
+<p data-error role="alert" hidden class="warn"></p>
+</form>
+<aside class="cfg-out" aria-live="polite">
+<span class="mono" style="font-size:12px;color:#A9B3AB;letter-spacing:.06em">⚡ AUTO-TUNED FOR YOU</span>
+<div class="tune" data-sum-out></div>
 <div class="warn" data-warn hidden style="white-space:pre-line"></div>
-<div class="code"><div class="code-bar"><span data-filename></span><button type="button" data-copy class="btn-ghost" style="color:#EEF0E9;border-color:#3A463F;min-height:36px;padding:6px 14px">📋 Copy script</button></div><pre><code data-code></code></pre></div>
-<div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn-ghost" data-back>← Edit</button><button type="button" class="btn-accent" data-download>Download script {ARROW}</button></div>
+<div class="cfg-actions"><button type="button" class="btn-accent" data-download>Download <span data-filename></span> {ARROW}</button><button type="button" class="btn-ghost on-dark" data-copy>Copy script</button></div>
+<p class="mono" style="font-size:12px;color:#A9B3AB;margin:0" data-done hidden>✓ Downloaded. On your server run: <code>sudo bash <span data-filename></span></code></p>
+</aside>
 </div>
-
-<div data-step="success" hidden class="card" style="padding:clamp(24px,3.5vw,40px);gap:16px">
-<span style="font-weight:800;font-size:34px;line-height:1.1">Downloaded!</span>
-<span class="card-text" style="font-size:16px">Copy <strong data-filename></strong> to your server and run it as root:</span>
-<div class="code"><pre><code>sudo bash <span data-filename></span></code></pre></div>
-<div><button type="button" class="btn-ghost" data-reset>Generate another →</button></div>
-</div>
+<div class="term term-lg"><div class="term-bar"><i></i><i></i><i></i><span data-filename></span><button type="button" class="term-toggle" data-expand aria-expanded="false">Show full script</button></div><pre class="term-code"><code data-code></code></pre></div>
 </div>"""
     page("/tools/odoo-install-script/", "Odoo install script generator (Ubuntu, Debian) — Saif Islam",
          "Generate a production Docker install script for Odoo 17, 18 or 19 on Ubuntu or Debian, pre-tuned for your CPU, RAM and storage.",

@@ -312,17 +312,25 @@ def experience():
     total_years = span // 12
     countries = len({r["location"].split(",")[-1].strip() for r in roles})
 
-    # proportional version rail, oldest → newest
-    segs = ""
-    for r in sorted(roles, key=lambda r: r["start"]):
+    # Timeline: a thin to-scale bar (no text inside) + equal-width labelled steps below it.
+    chron = sorted(roles, key=lambda r: r["start"])
+    segs, steps = "", ""
+    for i, r in enumerate(chron):
         left = (months_between(first, r["start"]) - 1) / span * 100
         width = r["months"] / span * 100
-        segs += (f'<a class="rail-seg{" is-now" if r.get("current") else ""}" href="#{r["version"].replace(".", "-")}" '
-                 f'style="left:{left:.2f}%;width:{width:.2f}%"><span class="rail-v">{e(r["version"])}</span>'
-                 f'<span class="rail-r">{e(r["role"])}</span></a>')
-    years = "".join(f'<span style="left:{max(0, months_between(first, (y, 1)) - 1) / span * 100:.2f}%">{y}</span>'
-                    for y in range(first[0], last[0] + 1))
-    rail = f'<div class="rail" aria-label="Career timeline"><div class="rail-track">{segs}</div><div class="rail-years">{years}</div></div>'
+        anchor = r["version"].replace(".", "-")
+        now = " is-now" if r.get("current") else ""
+        segs += (f'<a class="rail-seg{now}" href="#{anchor}" style="left:{left:.2f}%;width:{width:.2f}%;--k:{i}" '
+                 f'aria-label="{e(r["version"])} {e(r["role"])}"></a>')
+        steps += (f'<li><a class="rail-step{now}" href="#{anchor}" style="--k:{i}"><span class="rail-dot" aria-hidden="true"></span>'
+                  f'<span class="rail-v">{e(r["version"])}{" · now" if r.get("current") else ""}</span>'
+                  f'<span class="rail-r">{e(r["role"])}</span>'
+                  f'<span class="rail-p">{e(r["company"])}<br>{e(r["period"].replace(" — ", " – "))} · {fmt_duration(r["months"])}</span></a></li>')
+    years = "".join(
+        f'<span class="{"yr-edge" if y in (first[0], last[0]) else ""}" style="left:{max(0, months_between(first, (y, 1)) - 1) / span * 100:.2f}%">{y}</span>'
+        for y in range(first[0], last[0] + 1))
+    rail = (f'<div class="rail" aria-label="Career timeline"><div class="rail-bar">{segs}</div>'
+            f'<div class="rail-years" aria-hidden="true">{years}</div><ol class="rail-steps">{steps}</ol></div>')
 
     releases = ""
     for r in roles:

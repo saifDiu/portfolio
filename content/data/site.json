@@ -37,5 +37,6 @@
     "discount": "50% off",
     "blurb": "Learn Odoo 20 the functional way and get ready for the official certification exam.",
     "coupon_expires": "2027-01-13T07:09:00-08:00"
-  }
+  },
+  "web3forms_key": ""
 }

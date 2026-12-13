@@ -269,6 +269,7 @@
 
 <form data-brief novalidate style="flex: 1 1 480px; background: #F8F9F5; border-radius: 24px; padding: clamp(24px, 3.5vw, 40px); display: flex; flex-direction: column; gap: 22px; box-shadow: 0 24px 48px -32px rgba(24,33,28,0.35)">
 <div data-brief-form style="display: flex; flex-direction: column; gap: 22px">
+<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px">
 <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
 <legend style="font-weight: 600; font-size: 15px; padding: 0 0 12px">What do you need?</legend>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -296,8 +297,9 @@
 <div data-brief-sent hidden>
 <div style="min-height: 420px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px">
 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2F7A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sent"><circle cx="12" cy="12" r="10"></circle><path d="M8 12l3 3 5-6"></path></svg>
-<span style="font-family: Geist, sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">Almost there.</span>
-<span style="font-size: 16px; color: #3F4A43">Your email app should now be open with the brief filled in. Hit send and I’ll reply with a time for a call. Nothing opened? Email <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>.</span>
+<span data-sent-title style="font-family: Geist, sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">Got it. Talk soon.</span>
+<span data-sent-api style="font-size: 16px; color: #3F4A43">Your brief is in my inbox. I’ll reply within 1 working day with a time for a call.</span>
+<span data-sent-mail hidden style="font-size: 16px; color: #3F4A43">Your email app should now be open with the brief filled in. Hit send and I’ll reply with a time for a call. Nothing opened? Email <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>.</span>
 <button type="button" data-brief-reset style="background: transparent; border: 1.5px solid #18211C; color: #18211C; font-family: Geist, sans-serif; font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 999px; min-height: 44px; cursor: pointer">Send another</button>
 </div>
 </div>

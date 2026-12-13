@@ -265,7 +265,8 @@ def home():
                  "EMAIL": SITE["email"], "LINKEDIN": SITE["linkedin"], "GITHUB": SITE["github"],
                  "FIVERR": SITE["fiverr"], "CAL_ATTRS": CAL_ATTRS, "YEAR": str(YEAR)}.items():
         t = t.replace("{{" + k + "}}", v)
-    t = t.replace("<form data-brief ", f'<form data-brief data-to="{e(SITE["email"])}" ', 1)
+    w3 = SITE.get("web3forms_key", "").strip()
+    t = t.replace("<form data-brief ", f'<form data-brief data-to="{e(SITE["email"])}"' + (f' data-w3="{e(w3)}"' if w3 else "") + " ", 1)
     assert "{{" not in t, re.findall(r"\{\{\w+\}\}", t)
     person = {"@context": "https://schema.org", "@type": "Person", "name": SITE["name"], "url": SITE["url"],
               "jobTitle": "Lead Odoo Consultant", "email": "mailto:" + SITE["email"],

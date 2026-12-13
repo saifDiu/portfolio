@@ -43,10 +43,50 @@
       '—', name, company, email
     ].filter(function (l, i, a) { return l !== '' || a[i - 1] !== ''; }).join('\n');
     var subject = 'Project brief' + (company ? ' — ' + company : ' — ' + name);
-    window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    var key = form.getAttribute('data-w3');
+    var btn = form.querySelector('[data-brief-send]');
 
-    formPart.hidden = true;
-    sentPart.hidden = false;
+    function showSent(viaApi) {
+      form.querySelector('[data-sent-api]').hidden = !viaApi;
+      form.querySelector('[data-sent-mail]').hidden = viaApi;
+      form.querySelector('[data-sent-title]').textContent = viaApi ? 'Got it. Talk soon.' : 'Almost there.';
+      formPart.hidden = true;
+      sentPart.hidden = false;
+    }
+    function viaMail() {
+      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      showSent(false);
+    }
+
+    if (!key) return viaMail();
+    if (f.botcheck && f.botcheck.checked) return showSent(true); // bot: pretend success, send nothing
+
+    var label = btn.firstChild.textContent;
+    btn.disabled = true; btn.style.opacity = '.7'; btn.firstChild.textContent = 'Sending… ';
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: key,
+        subject: subject + ' (saifislam.online)',
+        from_name: name + ' via saifislam.online',
+        name: name,
+        email: email,
+        replyto: email,
+        company: company || '—',
+        needs: needs.join(', ') || 'Not sure yet',
+        start: f.start.value,
+        message: f.details.value.trim() || '(No details yet)',
+        page: location.href
+      })
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.success) throw new Error(res.message || 'failed');
+      showSent(true);
+    }).catch(function () {
+      fail('Couldn’t send just now. Please try again, or email ' + to + ' directly.');
+    }).then(function () {
+      btn.disabled = false; btn.style.opacity = ''; btn.firstChild.textContent = label;
+    });
   });
 
   form.querySelector('[data-brief-reset]').addEventListener('click', function () {

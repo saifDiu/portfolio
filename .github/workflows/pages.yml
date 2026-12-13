@@ -22,8 +22,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: Build site
         run: python3 build.py
+        env:
+          # "/portfolio" on saifdiu.github.io/portfolio/, empty once a custom domain is set
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

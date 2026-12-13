@@ -47,6 +47,6 @@ Put images in `static/assets/img/blog/`. Read time, the blog index, the home pag
 
 ## Deployment
 
-- **GitHub Pages:** Settings → Pages → Source: **GitHub Actions**.
+- **GitHub Pages:** Settings → Pages → Source: **GitHub Actions**. The workflow detects whether the site is served from a sub-folder (`username.github.io/portfolio/`) or a custom domain, and builds links to match. To test a sub-folder build locally: `BASE_PATH=/portfolio python3 build.py`.
 - **Custom domain:** `build.py` writes `CNAME` (`saifislam.online`). Set the same domain under Settings → Pages, then tick **Enforce HTTPS** once the certificate is issued.
 - **Old URLs:** links from the previous Odoo site (`/portfolio/...`, `/blog/<category>/<post>-N`) redirect to the new pages.

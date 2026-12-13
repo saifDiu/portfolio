@@ -8,6 +8,7 @@ Standard library only. Usage:
 import datetime
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -18,6 +19,9 @@ CONTENT = ROOT / "content"
 OUT = ROOT / "_site"
 SITE = json.loads((CONTENT / "data/site.json").read_text())
 YEAR = datetime.date.today().year
+# Sub-folder the site is served from, e.g. "/portfolio" on username.github.io/portfolio/.
+# Empty on a custom domain. The GitHub workflow sets it automatically.
+BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 e = html.escape
 
 
@@ -439,13 +443,30 @@ def seo_files():
     (OUT / ".nojekyll").write_text("")
 
 
+def apply_base_path():
+    """Prefix root-relative links with BASE so the site works from a sub-folder."""
+    for f in OUT.rglob("*"):
+        if f.suffix == ".html":
+            s = f.read_text()
+            s = re.sub(r'((?:href|src)=")/(?!/)', rf"\g<1>{BASE}/", s)
+            s = re.sub(r"(url=)/(?!/)", rf"\g<1>{BASE}/", s)
+            s = s.replace('src="/assets/', f'src="{BASE}/assets/')
+            f.write_text(s)
+        elif f.suffix in (".css", ".js"):
+            s = f.read_text()
+            s = s.replace("url('/assets/", f"url('{BASE}/assets/").replace("fetch('/assets/", f"fetch('{BASE}/assets/")
+            f.write_text(s)
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "static", OUT)
     home(); projects(); experience(); certifications(); tutorials(); blog(); tools(); not_found()
     redirects(); seo_files()
-    print(f"Built {len(URLS)} pages into {OUT}")
+    if BASE:
+        apply_base_path()
+    print(f"Built {len(URLS)} pages into {OUT}" + (f" (base path {BASE})" if BASE else ""))
     if "--serve" in sys.argv:
         import functools, http.server
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))

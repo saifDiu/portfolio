@@ -1,0 +1,309 @@
+<!--
+{
+  "slug": "how-to-connect-a-domain-to-odoo-and-secure-it-with-free-ssl-nginx-lets-encrypt",
+  "category": "Odoo Technical",
+  "title": "How to Connect a Domain to Odoo and Secure It with Free SSL (Nginx + Let's Encrypt)",
+  "subtitle": "A complete, step-by-step guide to putting your Odoo server behind a real domain name, enabling HTTPS, and unlocking full real-time features like Discuss and live notifications.",
+  "date": "28 Aug 2026",
+  "cover": "/assets/img/blog/cover-how-to-connect-a-domain-to-odoo-and-secure-it-with-free-ssl-nginx-lets-encrypt.webp",
+  "order": 3
+}
+-->
+<h2>Introduction</h2>
+
+<p>So you&#x27;ve got Odoo installed and running on a server great start. But right now it&#x27;s probably only reachable by typing an IP address and a port number into a browser, like http://203.0.113.25:8069. That&#x27;s fine for testing, but it&#x27;s not something you can hand to a client, a team, or the public internet.</p>
+
+<p>In this guide, we&#x27;ll walk through exactly how to:</p>
+
+<ul>
+<li>Confirm your Odoo instance is running and reachable</li>
+<li>Install and configure Nginx as a reverse proxy</li>
+<li>Point a real domain name at your server</li>
+<li>Serve Odoo through that domain with no port number needed</li>
+<li>Secure it with a free, auto-renewing SSL certificate</li>
+<li>Enable full websocket support so Discuss, live chat, and notifications actually work</li>
+</ul>
+
+<p>By the end, you&#x27;ll have a production-ready Odoo deployment running at https://yourdomain.com, with a green padlock and everything.</p>
+
+<p>We&#x27;ll use example-erp.com and the placeholder IP 203.0.113.25 throughout — just swap those for your own domain and server IP as you follow along.</p>
+
+<h2><strong>Step 1: Confirm Odoo Is Running and Reachable</strong></h2>
+
+<p>Before touching DNS or Nginx, make sure the foundation is solid.</p>
+
+<p>Check that the Odoo service is active:</p>
+
+<p>bash</p>
+
+<pre>sudo systemctl status odoo</pre>
+
+<p>You should see active (running) in the output. Next, confirm the port is actually listening:</p>
+
+<p>bash</p>
+
+<pre>sudo ss -tulpn | grep 8069</pre>
+
+<p>If you see 0.0.0.0:8069 in the result, Odoo is accepting connections on any network interface — exactly what we want.</p>
+
+<p>Finally, open the port temporarily and test from a browser using your server&#x27;s public IP:</p>
+
+<p>bash</p>
+
+<pre>sudo ufw allow 8069/tcp</pre>
+
+<p>Visit http://your-server-ip:8069 in a browser. If the Odoo login screen appears, you&#x27;re ready to move on.</p>
+
+<h2><strong>Step 2: Install Nginx</strong></h2>
+
+<p>Nginx will sit in front of Odoo, handling the domain name and, later, SSL.</p>
+
+<p>bash</p>
+
+<pre>sudo apt update
+sudo apt install nginx -y</pre>
+
+<p>Verify it&#x27;s running:</p>
+
+<p>bash</p>
+
+<pre>sudo systemctl status nginx</pre>
+
+<p>Then open the standard web ports in your firewall:</p>
+
+<p>bash</p>
+
+<pre>sudo ufw allow &#x27;Nginx Full&#x27;</pre>
+
+<p>Visit http://your-server-ip — you should see the default &quot;Welcome to nginx!&quot; page. That confirms Nginx is up before we start configuring it.</p>
+
+<h2><strong>Step 3: Point Your Domain at the Server</strong></h2>
+
+<p>Now we tell the internet where your server lives.</p>
+
+<p>Log into your domain registrar or DNS provider and create a new <strong>A record</strong>:</p>
+
+<table><tbody><tr><th>Type</th><th>Name</th><th>Value</th><th>TTL</th></tr><tr><td>A</td><td>@ (or a subdomain like erp)</td><td>203.0.113.25</td><td>3600 / Automatic</td></tr></tbody></table>
+
+<p>DNS changes don&#x27;t apply instantly — they need to propagate, which can take anywhere from a few minutes to a few hours. You can check propagation status from the terminal:</p>
+
+<p>bash</p>
+
+<pre>dig +short example-erp.com</pre>
+
+<p>Once this returns your server&#x27;s IP address, propagation is complete. Visit http://example-erp.com — you should now see the same Nginx welcome page, but through your domain instead of the raw IP.</p>
+
+<h2><strong>Step 4: Set Up the Reverse Proxy</strong></h2>
+
+<p>This is where Nginx starts forwarding domain traffic to Odoo.</p>
+
+<p>Create a new site configuration file — don&#x27;t edit the default one:</p>
+
+<p>bash</p>
+
+<pre>sudo nano /etc/nginx/sites-available/odoo-site.conf</pre>
+
+<p>Add the following:</p>
+
+<p>nginx</p>
+
+<pre>server {
+    listen 80;
+    server_name example-erp.com;
+
+    proxy_read_timeout 720s;
+    proxy_connect_timeout 720s;
+    proxy_send_timeout 720s;
+
+    location / {
+        proxy_pass http://127.0.0.1:8069;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_redirect off;
+    }
+}</pre>
+
+<p>Save the file, then enable it by linking it into sites-enabled (Nginx only reads configs from there):</p>
+
+<p>bash</p>
+
+<pre>sudo ln -s /etc/nginx/sites-available/odoo-site.conf /etc/nginx/sites-enabled/
+sudo rm /etc/nginx/sites-enabled/default</pre>
+
+<p>Test the configuration for syntax errors before restarting — this habit saves you from accidental downtime:</p>
+
+<p>bash</p>
+
+<pre>sudo nginx -t
+sudo systemctl restart nginx</pre>
+
+<p>Visit http://example-erp.com again. This time, you should see the Odoo login screen — no port number needed.</p>
+
+<h2><strong>Step 5: Add Free SSL with Certbot</strong></h2>
+
+<p>A domain without HTTPS isn&#x27;t finished. Let&#x27;s Encrypt, via Certbot, gets you a free, trusted, auto-renewing certificate in one command.</p>
+
+<p>Install Certbot with the Nginx plugin:</p>
+
+<p>bash</p>
+
+<pre>sudo apt install certbot python3-certbot-nginx -y</pre>
+
+<p>Request and install the certificate:</p>
+
+<p>bash</p>
+
+<pre>sudo certbot --nginx -d example-erp.com</pre>
+
+<p>Certbot will ask for an email address (for renewal notices) and ask you to accept the terms of service. Once it finishes, you&#x27;ll see:</p>
+
+<pre>Successfully deployed certificate for example-erp.com to
+/etc/nginx/sites-available/odoo-site.conf
+
+Congratulations! You have successfully enabled HTTPS on
+https://example-erp.com</pre>
+
+<p>Certbot automatically edits your Nginx config to add the SSL block and a redirect from HTTP to HTTPS. Restart Nginx once more to apply everything:</p>
+
+<p>bash</p>
+
+<pre>sudo systemctl restart nginx</pre>
+
+<p>Visit https://example-erp.com — you should see a padlock in the address bar and Odoo loading securely.</p>
+
+<p>It&#x27;s also worth confirming the certificate will renew itself automatically before it expires:</p>
+
+<p>bash</p>
+
+<pre>sudo certbot renew --dry-run</pre>
+
+<p>A successful dry run means you&#x27;ll never have to think about certificate renewal again.</p>
+
+<h2><strong>Step 6: Unlock Full Odoo Power — Websockets for Live Chat and Discuss</strong></h2>
+
+<p>Here&#x27;s the part many tutorials skip. Odoo&#x27;s real-time features — Discuss, live chat, instant notifications — run over a separate <strong>longpolling port</strong>, usually 8072, using websockets. If your reverse proxy only forwards to 8069, these features quietly stop working, even though the rest of the app looks fine.</p>
+
+<p>Open your config again:</p>
+
+<p>bash</p>
+
+<pre>sudo nano /etc/nginx/sites-available/odoo-site.conf</pre>
+
+<p>Update it to include upstream definitions, a websocket upgrade map, and a dedicated /websocket location block:</p>
+
+<p>nginx</p>
+
+<pre>upstream odoo {
+    server 127.0.0.1:8069;
+}
+upstream odoochat {
+    server 127.0.0.1:8072;
+}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    &#x27;&#x27;      close;
+}
+
+server {
+    listen 443 ssl;
+    server_name example-erp.com;
+
+    ssl_certificate /etc/letsencrypt/live/example-erp.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example-erp.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    proxy_read_timeout 720s;
+    proxy_connect_timeout 720s;
+    proxy_send_timeout 720s;
+
+    # Websocket / live chat / Discuss traffic
+    location /websocket {
+        proxy_pass http://odoochat;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+
+        add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot;;
+        proxy_cookie_flags session_id samesite=lax secure;
+    }
+
+    # Everything else: normal Odoo web traffic
+    location / {
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_redirect off;
+        proxy_pass http://odoo;
+
+        add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot;;
+        proxy_cookie_flags session_id samesite=lax secure;
+    }
+}
+
+server {
+    if ($host = example-erp.com) {
+        return 301 https://$host$request_uri;
+    }
+    listen 80;
+    server_name example-erp.com;
+    return 404;
+}</pre>
+
+<p>There&#x27;s one more piece on Odoo&#x27;s side. Proxy mode needs to be explicitly enabled, or Odoo won&#x27;t trust the forwarded headers coming from Nginx:</p>
+
+<p>bash</p>
+
+<pre>sudo nano /etc/odoo/odoo.conf</pre>
+
+<p>Add this line under [options]:</p>
+
+<p>ini</p>
+
+<pre>proxy_mode = True</pre>
+
+<p>Save, then restart both services — Odoo first, then Nginx:</p>
+
+<p>bash</p>
+
+<pre>sudo systemctl restart odoo
+sudo nginx -t
+sudo systemctl restart nginx</pre>
+
+<p>To confirm it worked, open your browser&#x27;s developer tools on the Network tab while using Odoo Discuss. You should see a websocket connection with status <strong>101 Switching Protocols</strong> — that&#x27;s your confirmation the real-time layer is alive.</p>
+
+<h2>Recap</h2>
+
+<p>Here&#x27;s everything you&#x27;ve set up:</p>
+
+<ul>
+<li>✅ Odoo verified running and reachable</li>
+<li>✅ Nginx installed and configured as a reverse proxy</li>
+<li>✅ A DNS A record pointing your domain at the server</li>
+<li>✅ Odoo served through the domain, no port number needed</li>
+<li>✅ A free, auto-renewing SSL certificate from Let&#x27;s Encrypt</li>
+<li>✅ Full websocket support for Discuss, live chat, and notifications</li>
+</ul>
+
+<p>That&#x27;s a complete, production-ready Odoo deployment — secure, professional, and fully functional.</p>
+
+<h2>Frequently Asked Questions</h2>
+
+<p><strong>Do I need a paid SSL certificate?</strong>
+No. Let&#x27;s Encrypt certificates via Certbot are free, trusted by all major browsers, and renew automatically.</p>
+
+<p><strong>What if I&#x27;m using a subdomain instead of a root domain?</strong>
+Just use that subdomain (e.g. erp.yourcompany.com) as the Name in your DNS A record and as the server_name in the Nginx config — everything else stays the same.</p>
+
+<p><strong>Why doesn&#x27;t live chat work even though Odoo loads fine?</strong>
+This almost always means the websocket location block is missing from the Nginx config, or proxy_mode = True hasn&#x27;t been set in odoo.conf. Revisit Step 6.</p>
+
+<p><strong>How do I add a second domain or subdomain later?</strong>
+Repeat Step 3 (DNS) and Step 5 (Certbot) for the new domain, then add it to the server_name line and request an additional certificate with -d.</p>

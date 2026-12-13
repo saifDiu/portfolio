@@ -1,0 +1,7 @@
+[
+  {"badge": "19", "name": "Odoo 19 Functional Certification", "issuer": "Odoo", "date": "2026-01-15", "verified": true, "featured": true, "url": ""},
+  {"badge": "18", "name": "Odoo 18 Functional Certification", "issuer": "Odoo", "date": "2025-07-10", "verified": true, "url": ""},
+  {"badge": "DS", "name": "Introduction to Data Science", "issuer": "LinkedIn", "date": "2020-11-05", "verified": true, "url": ""},
+  {"badge": "$_", "name": "Command Line Course", "issuer": "Code Academy", "date": "2023-10-12", "verified": true, "url": ""},
+  {"badge": "DJ", "name": "Learning Django", "issuer": "LinkedIn", "date": "2020-11-20", "verified": false, "url": ""}
+]

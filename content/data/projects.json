@@ -1,0 +1,418 @@
+[
+  {
+    "slug": "purchase-to-finance-automation",
+    "n": 1,
+    "emoji": "💼",
+    "eyebrow": "ODOO · PURCHASE-TO-FINANCE",
+    "title": "Purchase-to-Finance Automation",
+    "summary": "Delivered a streamlined, service-business-oriented automation connecting procurement, sales, and finance under one multi-company system (4–5 companies), with custom reporting for full operational visibility.",
+    "role": "Lead Odoo Consultant",
+    "client": "Al Majid Digital Solutions, United Arab Emirates",
+    "year": "2025–2026",
+    "tags": [
+      "Finance",
+      "Multi-Company",
+      "Odoo"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "As a service-based business, the client needed a streamlined system connecting procurement, sales, and finance operations, along with clear visibility through tailored reporting and dashboards — implemented within a multi-company database of 4–5 companies."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Implemented a complete purchase-to-finance workflow covering purchase requisitions, sales, finance, and accounting, configured to operate across a 4–5 company multi-company environment. Delivered customized reports and a tailored dashboard to give the client visibility across all core operations, both per-company and consolidated."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "🧾",
+        "text": "Purchase requisition to finance workflow"
+      },
+      {
+        "icon": "💰",
+        "text": "Sales and accounting integration"
+      },
+      {
+        "icon": "📊",
+        "text": "Custom reports across 4–5 companies, per-company and consolidated"
+      }
+    ],
+    "featured": true
+  },
+  {
+    "slug": "property-management-leasing-automation",
+    "n": 2,
+    "emoji": "🔑",
+    "eyebrow": "ODOO · PROPERTY MANAGEMENT",
+    "title": "Property Management & Leasing Automation",
+    "summary": "Delivered an end-to-end property management system enabling the client to manage a mixed-use real estate portfolio — from leasing and payments to compliance and reporting — through a single automated platform spanning 2 companies.",
+    "role": "Lead Odoo Consultant",
+    "client": "Marsa Properties, United Arab Emirates — Real Estate",
+    "year": "2025–2026",
+    "tags": [
+      "Multi-Company",
+      "Odoo",
+      "Property Management"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "The client managed a diverse real estate portfolio spanning multiple unit types — including line units, permanent kiosks, food trucks, and cinema spaces — and needed automation across leasing, installment-based payments, financial document tracking, and compliance monitoring for renewals and violations, across a multi-company database of 2 companies."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Built a complete property management automation covering the full leasing cycle and installment-based payment tracking across a 2-company architecture. Implemented finance document tracking along with monitoring for lease renewals and violations. Delivered a fully customized dashboard and reporting suite tailored to the diverse unit types and multi-company structure of the portfolio."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "🔑",
+        "text": "Full leasing cycle and installment-based payments"
+      },
+      {
+        "icon": "📁",
+        "text": "Finance document tracking"
+      },
+      {
+        "icon": "⚠️",
+        "text": "Lease renewal and violation monitoring"
+      },
+      {
+        "icon": "📊",
+        "text": "Custom dashboard and reporting across 2 companies"
+      }
+    ],
+    "featured": true
+  },
+  {
+    "slug": "manufacturing-supply-chain-erp-customization",
+    "n": 3,
+    "emoji": "🛞",
+    "eyebrow": "ODOO · MANUFACTURING",
+    "title": "Manufacturing & Supply Chain ERP Customization",
+    "summary": "Delivered a manufacturing-focused ERP customization enabling the client to manage production, procurement, and international shipping logistics with tailored financial reporting across a complex multi-company (4–5 companies) setup.",
+    "role": "Lead Odoo Consultant",
+    "client": "Al Serkal Tyre LLC, United Arab Emirates — Tire Manufacturing",
+    "year": "2025–2026",
+    "tags": [
+      "Manufacturing",
+      "Multi-Company",
+      "Odoo",
+      "Supply Chain"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "As a tire manufacturer with international supply chain operations, the client needed customized modules across finance, manufacturing, purchase, and inventory, along with support for complex supply chain workflows including LC management and container/shipping logistics — all within a multi-company database of 4–5 companies."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Customized finance, manufacturing, purchase, and inventory modules along with tailored dashboards, built to operate correctly across a 4–5 company multi-company environment. Implemented supply chain workflows covering purchase processes, LC (Letter of Credit) management, and container/shipping tracking, plus customized finance reporting per company and consolidated."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "🏭",
+        "text": "Manufacturing, purchase, and inventory customization"
+      },
+      {
+        "icon": "🚢",
+        "text": "LC (Letter of Credit) management and container/shipping tracking"
+      },
+      {
+        "icon": "📊",
+        "text": "Per-company and consolidated finance reporting"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "slug": "full-department-automation-platform",
+    "n": 4,
+    "emoji": "🏢",
+    "eyebrow": "ODOO · MULTI-COMPANY (12–14)",
+    "title": "Full Department Automation Platform",
+    "summary": "Delivered an end-to-end operational platform unifying sales, field service, HR, and finance across a complex 12–14 company multi-company database, with custom dashboards and reporting giving management full visibility across both individual companies and the group as a whole.",
+    "role": "Lead Odoo Consultant",
+    "client": "AL Circle Group, United Arab Emirates",
+    "year": "2025–2026",
+    "tags": [
+      "CRM",
+      "Finance",
+      "Multi-Company",
+      "Odoo"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "The client needed a unified system to automate operations across multiple departments — from customer-facing sales and field service to internal HR and finance — with full visibility through reporting and dashboards. Adding significant complexity, the solution had to be architected as a multi-company setup with 12–14 companies operating within a single shared database."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Implemented a complete department-wide automation covering CRM, sales, and field service across a complex multi-company database architecture. Delivered full timesheet management, an employee portal, service-based job tracking and completion, service card tracking, automatic invoicing, and full accounting — all correctly segregated and consolidated across companies. Built customized dashboards and tailored reports across all modules."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "🧭",
+        "text": "CRM, sales, and field service across 12–14 companies"
+      },
+      {
+        "icon": "⏱️",
+        "text": "Timesheet management and an employee portal"
+      },
+      {
+        "icon": "Service job tracking with automatic invoicing",
+        "text": "📊"
+      }
+    ],
+    "featured": true
+  },
+  {
+    "slug": "distribution-project-management-platform",
+    "n": 5,
+    "emoji": "🦈",
+    "eyebrow": "ODOO · DISTRIBUTION & CRM",
+    "title": "Distribution & Project Management Platform",
+    "summary": "Delivered an integrated distribution and business development platform, connecting foreign procurement, local sales, and customer/lead management in a single system.",
+    "role": "Solution Architect / Implementation Lead",
+    "client": "Shark Limited, Bangladesh — Distribution Business",
+    "year": "2025–2026",
+    "tags": [
+      "CRM",
+      "Odoo",
+      "Supply Chain"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "Shark Limited imports products via foreign purchase orders from overseas vendors and distributes them locally, requiring not only trade and inventory management but also structured project management, CRM, and lead tracking."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Implemented a comprehensive platform covering foreign purchase order management, local distribution and sales, along with project management, CRM, and lead-tracking modules to support the client's full sales pipeline."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "🌍",
+        "text": "Foreign purchase order management"
+      },
+      {
+        "icon": "🏬",
+        "text": "Local distribution and sales"
+      },
+      {
+        "icon": "📋",
+        "text": "Project management, CRM, and lead tracking"
+      }
+    ],
+    "featured": true
+  },
+  {
+    "slug": "import-export-management-system",
+    "n": 6,
+    "emoji": "🚢",
+    "eyebrow": "ODOO · TRADE & LOGISTICS",
+    "title": "Import & Export Management System",
+    "summary": "Delivered a purpose-built import/export operations system, giving the client an ERP-grade solution tailored to the specific demands of international trade.",
+    "role": "Solution Architect / Implementation Lead",
+    "client": "Greenery Import and Export, Bangladesh",
+    "year": "2025–2026",
+    "tags": [
+      "Import/Export",
+      "Odoo",
+      "Supply Chain"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "As an import/export business, the client needed a system tailored to the complexities of international trade — managing shipments, customs documentation, foreign vendor transactions, and trade-specific financial flows."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Implemented a complete import/export management solution, designing and configuring the system to handle the client's trade-specific workflows, benchmarked against Odoo's standard import/export capabilities as a reference point."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "🚢",
+        "text": "Shipment and customs documentation tracking"
+      },
+      {
+        "icon": "🌍",
+        "text": "Foreign vendor transaction management"
+      },
+      {
+        "icon": "💱",
+        "text": "Trade-specific financial workflows"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "slug": "accounting-firm-onboarding-migration",
+    "n": 7,
+    "emoji": "🧾",
+    "eyebrow": "ODOO · ACCOUNTING MIGRATION",
+    "title": "Accounting Firm Onboarding & Migration",
+    "summary": "Successfully migrated two accounting firms' complete financial data and processes onto a modern accounting platform, ensuring accuracy and continuity from day one.",
+    "role": "Solution Architect / Implementation Lead",
+    "client": "Accfintax and A Wahab Co., Bangladesh — Accounting Firms",
+    "year": "2025–2026",
+    "tags": [
+      "Finance",
+      "Migration",
+      "Odoo"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "Both accounting firms needed a complete, structured onboarding of their accounting operations into a new system, including chart of accounts setup, journal configuration, and migration of historical customer/supplier balances and trial balance data."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Implemented a full finance solution for each firm, covering chart of accounts setup, journal structuring, customer and supplier opening balance migration, and trial balance data migration. The same proven process was applied to fully onboard both firms onto the new accounting system."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "📊",
+        "text": "Chart of accounts and journal structuring"
+      },
+      {
+        "icon": "🔄",
+        "text": "Customer/supplier opening balance migration"
+      },
+      {
+        "icon": "📑",
+        "text": "Trial balance data migration"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "slug": "full-business-automation-platform",
+    "n": 8,
+    "emoji": "🏝️",
+    "eyebrow": "ODOO · MULTI-COMPANY HR/CRM",
+    "title": "Full Business Automation Platform",
+    "summary": "Delivered a fully automated, end-to-end platform spanning customer engagement and internal HR/finance operations — architected and managed from planning through implementation.",
+    "role": "Project Manager & Solution Architect",
+    "client": "Chuti Resort Group, Bangladesh — Resort Sharing Business",
+    "year": "2025–2026",
+    "tags": [
+      "CRM",
+      "HR & Payroll",
+      "Multi-Company",
+      "Odoo"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "As a resort-sharing business, the client needed a complete end-to-end automation platform covering customer-facing operations (CRM, sales, bookings, payments) as well as internal operations (HR, payroll, finance) and a self-service portal for employees and customers alike, across a multi-company setup of 10–12 companies."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Served as project manager and lead architect, planning and directing the team through a full-scale implementation. Delivered CRM, sales, booking, and payment modules on the customer-facing side. Built a complete HR automation suite including an employee module, leave management, payroll, and finance modules, along with an employee portal and an integrated customer portal."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "📅",
+        "text": "CRM, sales, booking, and payment modules"
+      },
+      {
+        "icon": "👥",
+        "text": "Full HR suite — employee records, leave, payroll"
+      },
+      {
+        "icon": "🌐",
+        "text": "Employee portal and integrated customer portal"
+      },
+      {
+        "icon": "🏢",
+        "text": "Multi-company architecture across 10–12 companies"
+      }
+    ],
+    "featured": true
+  },
+  {
+    "slug": "sales-inventory-accounting-automation",
+    "n": 9,
+    "emoji": "🧱",
+    "eyebrow": "ODOO · E-COMMERCE OPS",
+    "title": "Sales, Inventory & Accounting Automation",
+    "summary": "Delivered a unified sales-to-finance system, giving the client streamlined visibility and control over their inventory, sales, and accounting operations.",
+    "role": "Freelance Full-Solution Provider",
+    "client": "Material Spec Labs, United States",
+    "year": "2026",
+    "tags": [
+      "E-Commerce",
+      "Finance",
+      "Odoo"
+    ],
+    "sections": [
+      {
+        "heading": "01 — THE CHALLENGE",
+        "paras": [
+          "The client, an online retailer of mesh-type physical products, needed an integrated system to manage the full cycle of sales, inventory, and financial accounting."
+        ]
+      },
+      {
+        "heading": "02 — MY ROLE & APPROACH",
+        "paras": [
+          "Built a complete end-to-end cycle covering sales, inventory management, accounting, and finance, tailored to the client's e-commerce business model."
+        ]
+      }
+    ],
+    "built": [
+      {
+        "icon": "🛒",
+        "text": "Sales workflow tailored to an e-commerce business model"
+      },
+      {
+        "icon": "📦",
+        "text": "Inventory management"
+      },
+      {
+        "icon": "🧮",
+        "text": "Full accounting and finance cycle"
+      }
+    ],
+    "featured": false
+  }
+]

@@ -1,0 +1,538 @@
+<!--
+{
+  "slug": "how-should-you-start-odoo-development-as-a-beginner",
+  "category": "Odoo Technical",
+  "title": "How should you start odoo development as a beginner",
+  "subtitle": "Learning odoo should not be hard if you follow and practice these steps. A practical guidelines i shared that comes from real industry experiences.",
+  "date": "18 Aug 2026",
+  "cover": "/assets/img/blog/cover-how-should-you-start-odoo-development-as-a-beginner.webp",
+  "order": 1
+}
+-->
+<p>Odoo development can feel confusing at first. You see Python, XML, PostgreSQL, JavaScript, business processes, and many folders—all inside one system.</p>
+
+
+
+
+<p>The good news is that you do not need to learn everything before you begin. The easiest way is to understand one simple business process and build a small Odoo module around it.</p>
+
+
+
+
+<p>This guide gives you a clear learning path, useful resources, practical exercises, and a few lessons that can save you weeks of confusion.</p>
+
+
+
+
+<p><img src="/assets/img/blog/436-chatgpt-image-aug-19-2026-12_00_04-am.webp" alt="learning path" loading="lazy"></p>
+
+
+
+
+<h2>1. First, understand what Odoo development is</h2>
+
+
+
+
+<p>Odoo is not only a Python application. It is a complete business application platform. Its modules cover areas such as CRM, Sales, Purchase, Inventory, Accounting, Manufacturing, HR, Projects, and eCommerce.</p>
+
+
+
+
+<p>As an Odoo developer, you normally do one or more of these jobs:</p>
+
+
+
+
+<ul><li><p>Add new fields or features to an existing module.</p></li><li><p>Build a new business application.</p></li><li><p>Automate a business workflow.</p></li><li><p>Create PDF or Excel reports.</p></li><li><p>Connect Odoo with another system through an API.</p></li><li><p>Customize the website or backend interface.</p></li><li><p>Fix bugs and improve performance.</p></li></ul>
+
+
+
+
+<p>This is why business knowledge is important. A developer who understands how a sales order becomes a delivery and invoice can usually build a better solution than someone who only knows the syntax.</p>
+
+
+
+
+<h2>2. Learn the minimum foundations</h2>
+
+
+
+
+<p>Do not wait until you are an expert in every technology. Learn enough to understand basic Odoo code, then improve while building projects.</p>
+
+
+
+
+<h3>Python</h3>
+
+
+
+
+<p>Start with:</p>
+
+
+
+
+<ul><li><p>Variables and data types</p></li><li><p>Conditions and loops</p></li><li><p>Functions</p></li><li><p>Lists, dictionaries, and sets</p></li><li><p>Classes and inheritance</p></li><li><p>Imports and modules</p></li><li><p>Exceptions</p></li><li><p>Decorators at a basic level</p></li></ul>
+
+
+
+
+<p>You should be able to read a Python class and understand what each method is doing. Advanced Python can come later.</p>
+
+
+
+
+<h3>PostgreSQL</h3>
+
+
+
+
+<p>Learn how to:</p>
+
+
+
+
+<ul><li><p>Create and connect to a database</p></li><li><p>Understand tables, rows, and relationships</p></li><li><p>Use SELECT, WHERE, JOIN, GROUP BY, and ORDER BY</p></li><li><p>Take and restore backups</p></li></ul>
+
+
+
+
+<p>Odoo&#x27;s ORM handles most database work. Use the ORM for normal application logic because raw SQL can bypass ORM behavior and security rules. Raw SQL is useful in special cases, but it should not be your first choice.</p>
+
+
+
+
+<h3>XML, HTML, and CSS</h3>
+
+
+
+
+<p>Odoo uses XML to define views, menus, actions, security data, and reports. Learn basic tags, attributes, nesting, and XPath. Basic HTML and CSS will help with website pages and QWeb reports.</p>
+
+
+
+
+<h3>JavaScript later, not first</h3>
+
+
+
+
+<p>Do not begin with Owl or advanced frontend development. First become comfortable with models, fields, views, actions, and security. After that, learn JavaScript and Owl when a project actually needs a custom interactive interface.</p>
+
+
+
+
+<h2>3. Understand Odoo as a user</h2>
+
+
+
+
+<p>Before writing code, use Odoo normally. Create a test company and complete a basic workflow:</p>
+
+
+
+
+<ol><li><p>Create a customer.</p></li><li><p>Create a product.</p></li><li><p>Prepare and confirm a quotation.</p></li><li><p>Process the delivery.</p></li><li><p>Create an invoice.</p></li><li><p>Register the payment.</p></li></ol>
+
+
+
+
+<p>Then try the Purchase and Inventory flow. Turn on developer mode and inspect menus, views, field names, external IDs, and access rights.</p>
+
+
+
+
+<p><strong>Beginner trick:</strong> When you want to customize a screen, first ask: “Which model, view, action, and menu are behind this screen?” This question turns a large interface into smaller technical pieces.</p>
+
+
+
+
+<h2>4. Set up a clean development environment</h2>
+
+
+
+
+<p>For serious development, Odoo&#x27;s official setup guide recommends running from source. Use a Linux environment such as Ubuntu, or use a Linux virtual machine if your main computer runs Windows or macOS.</p>
+
+
+
+
+<p>You will normally need:</p>
+
+
+
+
+<ul><li><p>Git</p></li><li><p>Python and a virtual environment</p></li><li><p>PostgreSQL</p></li><li><p>Odoo Community source code</p></li><li><p>An IDE such as VS Code or PyCharm</p></li><li><p>A separate folder for custom add-ons</p></li></ul>
+
+
+
+
+<p>See this video for a practical odoo setup guide: </p>
+
+
+
+
+<br><br>&lt;br&gt;
+
+
+
+
+<p>A simple project layout can look like this:</p>
+
+
+
+
+<pre>odoo-dev/
+├── odoo/                 # Odoo source code
+├── custom_addons/        # Your modules
+├── venv/                 # Python virtual environment
+└── odoo.conf             # Development configuration</pre>
+
+
+
+
+<p>Keep your custom code outside the core Odoo source. Add both the standard Odoo add-ons path and your custom_addons path to addons_path in the configuration.</p>
+
+
+
+
+<p>During development, start Odoo with developer-friendly options such as:</p>
+
+
+
+
+<pre>./odoo-bin -c /path/to/odoo.conf -d learning_odoo --dev=all</pre>
+
+
+
+
+<p>To install or upgrade your practice module from the command line:</p>
+
+
+
+
+<pre>./odoo-bin -c /path/to/odoo.conf -d learning_odoo -i library_management --stop-after-init
+./odoo-bin -c /path/to/odoo.conf -d learning_odoo -u library_management --stop-after-init</pre>
+
+
+
+
+<p>Use a disposable development database. Never practice new code directly on a production database.</p>
+
+
+
+
+<h2>5. Learn the structure of a module</h2>
+
+
+
+
+<p>An Odoo module is a Python package containing business logic, interface definitions, permissions, and data.</p>
+
+
+
+
+<pre>library_management/
+├── __init__.py
+├── __manifest__.py
+├── models/
+│   ├── __init__.py
+│   └── library_book.py
+├── security/
+│   └── ir.model.access.csv
+├── views/
+│   └── library_book_views.xml
+└── tests/
+    └── test_library_book.py</pre>
+
+
+
+
+<p>The manifest declares the module name, dependencies, and data files. Python models define the data and business rules. XML files define the interface. Security files define who may read, create, edit, or delete records. Tests confirm that the rules work.</p>
+
+
+
+
+<h2>6. Build one small module from start to finish</h2>
+
+
+
+
+<p>A <strong>Library Management</strong> module is a good first project. It is small enough to finish but rich enough to teach the important concepts.</p>
+
+
+
+
+<h3>Suggested requirements</h3>
+
+
+
+
+<p>Create a book model with:</p>
+
+
+
+
+<ul><li><p>Title</p></li><li><p>ISBN</p></li><li><p>Author</p></li><li><p>Category</p></li><li><p>Published date</p></li><li><p>Available copies</p></li><li><p>Status: draft, available, or borrowed</p></li><li><p>Responsible user</p></li></ul>
+
+
+
+
+<p>Then add:</p>
+
+
+
+
+<ul><li><p>A list view and form view</p></li><li><p>A search view with useful filters</p></li><li><p>A menu and window action</p></li><li><p>Buttons to mark a book as available or borrowed</p></li><li><p>A constraint preventing negative available copies</p></li><li><p>Access rights for normal users and managers</p></li><li><p>One automated test for the constraint</p></li></ul>
+
+
+
+
+<h3>What this project teaches</h3>
+
+
+
+
+<ul><li><p>Models and fields</p></li><li><p>Many2one, One2many, and Many2many relationships</p></li><li><p>Computed fields and @api.depends</p></li><li><p>Constraints and onchange methods</p></li><li><p>Views, actions, and menus</p></li><li><p>Access-control lists and record rules</p></li><li><p>Button methods and workflow states</p></li><li><p>Module installation and upgrades</p></li><li><p>Basic testing</p></li></ul>
+
+
+
+
+<p>Build one feature at a time. Install the empty module first. Then add the model, upgrade, and test. Add views next, upgrade, and test again. Small steps make errors easier to understand.</p>
+
+
+
+
+<h2>7. Follow the right learning order</h2>
+
+
+
+
+<p>Trying to learn randomly creates gaps. A better order is:</p>
+
+
+
+
+<ol><li><p>Business workflows and developer mode</p></li><li><p>Module structure and manifests</p></li><li><p>Models and basic fields</p></li><li><p>Relational fields</p></li><li><p>List, form, search, and kanban views</p></li><li><p>Actions and menus</p></li><li><p>Computed fields, onchange methods, and constraints</p></li><li><p>Model inheritance and view inheritance</p></li><li><p>Access rights and record rules</p></li><li><p>QWeb reports</p></li><li><p>Automated actions, scheduled actions, and email templates</p></li><li><p>Controllers and external APIs</p></li><li><p>JavaScript and Owl</p></li><li><p>Testing, profiling, and performance</p></li></ol>
+
+
+
+
+<h2>8. Use a four-week beginner practice plan</h2>
+
+
+
+
+<h3>Week 1: Explore and prepare</h3>
+
+
+
+
+<ul><li><p>Use Sales, Purchase, and Inventory as an end user.</p></li><li><p>Review Python basics.</p></li><li><p>Install Odoo from source.</p></li><li><p>Learn developer mode and basic command-line options.</p></li></ul>
+
+
+
+
+<h3>Week 2: Build the basic module</h3>
+
+
+
+
+<ul><li><p>Create the manifest and module structure.</p></li><li><p>Add a model and fields.</p></li><li><p>Create list, form, and search views.</p></li><li><p>Add actions, menus, and basic access rights.</p></li></ul>
+
+
+
+
+<h3>Week 3: Add business logic</h3>
+
+
+
+
+<ul><li><p>Add relational and computed fields.</p></li><li><p>Add constraints and workflow buttons.</p></li><li><p>Inherit an existing Odoo model and view.</p></li><li><p>Create a simple QWeb PDF report.</p></li></ul>
+
+
+
+
+<h3>Week 4: Improve quality</h3>
+
+
+
+
+<ul><li><p>Add user groups and record rules.</p></li><li><p>Write basic automated tests.</p></li><li><p>Review logs and debug common errors.</p></li><li><p>Put the module in Git and write a clear README.</p></li></ul>
+
+
+
+
+<p>Aim for 60–90 focused minutes each day. Finishing one feature is more useful than watching several hours of tutorials without writing code.</p>
+
+
+
+
+<h2>9. Tricks and tips that save time</h2>
+
+
+
+
+<h3>Read the complete error</h3>
+
+
+
+
+<p>The final line is important, but the earlier lines often show the file and method that caused the problem. Read the traceback from the bottom upward until you reach your own code.</p>
+
+
+
+
+<h3>Watch the server log</h3>
+
+
+
+
+<p>Keep the Odoo terminal visible while working. Logs often reveal missing dependencies, invalid XML, access errors, and database problems immediately.</p>
+
+
+
+
+<h3>Upgrade after changing module data</h3>
+
+
+
+
+<p>When you change XML, CSV security, or module data, upgrade the module. Restarting the server alone may not load those changes.</p>
+
+
+
+
+<h3>Search the official source code</h3>
+
+
+
+
+<p>When you need an example, search Odoo&#x27;s standard modules for the same pattern. Look for a similar field, constraint, view inheritance, report, or controller. Understand the pattern before adapting it.</p>
+
+
+
+
+<h3>Keep methods small</h3>
+
+
+
+
+<p>One method should have one clear responsibility. Small methods are easier to test, reuse, and debug.</p>
+
+
+
+
+<h3>Respect multi-record methods</h3>
+
+
+
+
+<p>Odoo record sets can contain more than one record. Write loops or batch-friendly logic when needed; do not assume self always contains one record.</p>
+
+
+
+
+<h3>Use meaningful names</h3>
+
+
+
+
+<p>Prefer names such as action_mark_as_borrowed and available_copy_count over vague names such as update_data or value.</p>
+
+
+
+
+<h3>Commit small changes</h3>
+
+
+
+
+<p>Use Git from the first project. Make a commit after each working feature. If something breaks, a small commit history makes comparison and recovery much easier.</p>
+<p><img src="/assets/img/blog/435-chatgpt-image-aug-18-2026-11_59_48-pm.webp" alt="module path" loading="lazy"></p>
+
+
+
+
+<h2>10. Common beginner mistakes</h2>
+
+
+
+
+<ul><li><p>Editing standard Odoo files instead of creating a custom module</p></li><li><p>Copying code without understanding its model and dependencies</p></li><li><p>Using sudo or raw SQL as the first fix for every problem</p></li><li><p>Forgetting access rights for a new model</p></li><li><p>Forgetting to import a Python file in __init__.py</p></li><li><p>Forgetting to include XML or CSV files in __manifest__.py</p></li><li><p>Using @api.onchange for logic that must always be enforced</p></li><li><p>Writing a computed field without the correct dependencies</p></li><li><p>Testing only as an administrator</p></li><li><p>Developing on a production database</p></li><li><p>Learning only syntax and ignoring the business process</p></li></ul>
+
+
+
+
+<p>One especially important distinction: an onchange improves the form experience, but it is not a reliable business-rule validator. Use a constraint when invalid data must be rejected regardless of how the record is created.</p>
+
+
+
+
+<h2>11. How to practice effectively</h2>
+
+
+
+
+<p>Use this cycle for every topic:</p>
+
+
+
+
+<ol><li><p><strong>Read</strong> one focused section of the documentation.</p></li><li><p><strong>Reproduce</strong> the smallest working example.</p></li><li><p><strong>Change</strong> one requirement without copying a solution.</p></li><li><p><strong>Break</strong> the feature intentionally and read the error.</p></li><li><p><strong>Explain</strong> the solution in your own words.</p></li><li><p><strong>Save</strong> it in Git with a short README.</p></li></ol>
+
+
+
+
+<p>After the library project, try these projects in order:</p>
+
+
+
+
+<ul><li><p>Student course registration</p></li><li><p>Employee asset assignment</p></li><li><p>Expense approval workflow</p></li><li><p>Clinic appointment management</p></li><li><p>Small rental or property booking system</p></li></ul>
+
+
+
+
+<p>Each project should include models, relationships, views, security, business rules, and tests. Add reports, portals, APIs, and JavaScript only after the core workflow works correctly.</p>
+
+
+
+
+<h2>12. Useful resources</h2>
+
+
+
+
+<ul><li><p><a href="https://www.odoo.com/documentation/19.0/developer.html">Odoo 19 Developer Documentation</a> — the main entry point for tutorials and reference material.</p></li><li><p><a href="https://www.odoo.com/documentation/19.0/developer/tutorials/setup_guide.html">Odoo 19 Setup Guide</a> — prepares the source-based development environment.</p></li><li><p><a href="https://www.odoo.com/documentation/19.0/developer/tutorials/server_framework_101.html">Server Framework 101</a> — the best structured beginner tutorial for building a module.</p></li><li><p><a href="https://www.odoo.com/documentation/19.0/developer/reference/backend/orm.html">Odoo ORM API</a> — use this as a reference while writing models and methods.</p></li><li><p><a href="https://www.odoo.com/documentation/19.0/developer/reference/backend/security.html">Security in Odoo</a> — explains access rights and record rules.</p></li><li><p><a href="https://www.odoo.com/documentation/19.0/developer/reference/backend/testing.html">Testing Odoo</a> — introduces automated tests and useful testing tools.</p></li><li><p><a href="https://www.odoo.com/documentation/19.0/developer/reference/backend/performance.html">Odoo Performance Guide</a> — useful after you understand the basic framework.</p></li><li><p><a href="https://github.com/odoo/odoo">Odoo Community GitHub Repository</a> — study real module patterns in the official source.</p></li></ul>
+
+
+
+
+<p>Always match documentation and examples to the Odoo version you are using. Code written for an older version may use a view type, API, or JavaScript pattern that has changed.</p>
+
+
+
+
+<h2>Final advice</h2>
+
+
+
+
+<p>The fastest way to learn Odoo is not to memorize the entire framework. Learn one business flow, build one small module, test it as different users, and improve it step by step.</p>
+
+
+
+
+<p>Your first module will not be perfect—and it does not need to be. It only needs to work, follow the framework&#x27;s basic rules, and teach you why each file and method exists. Finish that first project, then make the next one slightly harder.</p>
+
+
+
+
+<p>That steady process is how Odoo development starts becoming clear.</p>
+
+
+
+<p><br></p>

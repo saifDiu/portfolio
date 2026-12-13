@@ -1,0 +1,35 @@
+[
+  {"badge": "AG", "role": "Lead Consultant", "company": "Appsgate", "period": "Apr 2025 — Present", "location": "Dubai, UAE", "current": true, "version": "v4.0",
+   "points": [
+    ["Requirement Analysis", "Review BRDs, analyze business requirements, and translate them into technical solutions."],
+    ["Solution Architecture", "Design scalable Odoo solutions and plan implementation strategies."],
+    ["Custom Development", "Develop custom modules, workflows, reports, and third-party integrations."],
+    ["Module Migration", "Handle module migrations, version upgrades, and compatibility improvements."],
+    ["AI-Powered Development", "Utilize AI tools for module development, debugging, code optimization, and automated testing."],
+    ["Testing & Quality Assurance", "Conduct functional, integration, regression, and end-to-end testing."],
+    ["Technical Leadership", "Lead development teams, review code, and ensure development best practices."],
+    ["Project Implementation", "Collaborate with stakeholders to ensure smooth implementation and timely delivery."],
+    ["Training & Mentorship", "Provide technical training, mentor developers, and share knowledge."],
+    ["Deployment & Optimization", "Manage deployments, troubleshoot issues, and optimize system performance."]]},
+  {"badge": "DI", "role": "Odoo Technical Lead", "company": "Doodle Inc.", "period": "Dec 2024 — May 2025", "location": "Dubai, UAE", "version": "v3.0",
+   "points": [
+    ["Requirement Analysis", "Analyze business requirements and define technical solutions."],
+    ["Development Planning", "Plan development activities, estimate efforts, and assign tasks."],
+    ["Team Management", "Lead developers, monitor progress, and ensure timely delivery."],
+    ["Solution Design", "Design technical approaches aligned with business requirements."],
+    ["Development Supervision", "Oversee custom module development and resolve technical challenges."],
+    ["Code Review & Quality Assurance", "Review code, maintain standards, and ensure solution quality."],
+    ["Functional Team Collaboration", "Coordinate with functional consultants to align technical and business requirements."],
+    ["Solution Handover", "Deliver completed solutions to the functional team for validation and implementation."]]},
+  {"badge": "US", "role": "Software Engineer (Python & Odoo)", "company": "Unisoft Systems Ltd.", "period": "Dec 2020 — Oct 2024", "location": "Bangladesh", "version": "v2.0",
+   "points": [
+    ["", "Developed web apps and APIs with Python, Flask & Django."],
+    ["", "Built custom Odoo modules for specific business needs."],
+    ["", "Worked across Sales, Inventory, Accounting, POS, CRM & more."],
+    ["", "Managed server, deployments and customer support."]]},
+  {"badge": "TC", "role": "Data Science Intern", "company": "Technocolabs", "period": "Apr 2020 — Nov 2020", "location": "India", "version": "v1.0",
+   "points": [
+    ["", "Performed data science analysis using Python."],
+    ["", "Implemented and analyzed real-world project datasets."],
+    ["", "Deployed models and applications to Heroku."]]}
+]

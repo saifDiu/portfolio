@@ -1,0 +1,105 @@
+<!--
+{
+  "slug": "how-an-odoo-module-works-a-beginner-friendly-tour",
+  "category": "Odoo Technical",
+  "title": "How an Odoo Module Works: A Beginner-Friendly Tour",
+  "subtitle": "",
+  "date": "21 Aug 2026",
+  "cover": "/assets/img/blog/cover-how-an-odoo-module-works-a-beginner-friendly-tour.webp",
+  "order": 2
+}
+-->
+<p>When you install Sales, Inventory, CRM, or Accounting, you are installing an <strong>Odoo module</strong>.</p>
+<p>A custom module works in exactly the same way. It is a structured package that tells Odoo:</p>
+<ul><li>What data to store</li><li>How users will see it</li><li>Who can access it</li><li>What actions the system should perform</li></ul>
+<p>Let’s understand the structure by building a tiny <strong>Task Manager</strong> module.</p>
+<h2>1. The Module Structure</h2>
+<p>A basic module may look like this:</p>
+<pre>task_manager/
+├── __init__.py
+├── __manifest__.py
+├── models/
+│   ├── __init__.py
+│   └── task.py
+├── views/
+│   └── task_views.xml
+└── security/
+    └── ir.model.access.csv</pre>
+<p><img src="/assets/img/blog/454-chatgpt-image-aug-21-2026-09_33_09-am.webp" alt="cover image" loading="lazy"></p>
+<p>Think of it as a small team:</p>
+<ul><li>__manifest__.py introduces the module</li><li>models/ manages data and business logic</li><li>views/ builds the user interface</li><li>security/ decides who can access the data</li><li>__init__.py connects the Python files</li></ul>
+<h2>2. The Manifest: Module Identity Card</h2>
+<p>The __manifest__.py file gives Odoo basic information about the module.</p>
+<pre>{
+    &quot;name&quot;: &quot;Task Manager&quot;,
+    &quot;version&quot;: &quot;1.0&quot;,
+    &quot;depends&quot;: [&quot;base&quot;],
+    &quot;data&quot;: [
+        &quot;security/ir.model.access.csv&quot;,
+        &quot;views/task_views.xml&quot;,
+    ],
+    &quot;application&quot;: True,
+}</pre>
+<p>The order inside data matters. Security is normally loaded before views.</p>
+<p><strong>Quick check:</strong> What happens if you create an XML file but forget to include it here?</p>
+<p>Odoo will not load that file.</p>
+<h2>3. The Model: Where Data Lives</h2>
+<p>A model defines what information Odoo should store.</p>
+<pre>from odoo import fields, models
+
+
+class Task(models.Model):
+    _name = &quot;task.manager&quot;
+    _description = &quot;Task Manager&quot;
+
+    name = fields.Char(required=True)
+    deadline = fields.Date()
+    is_completed = fields.Boolean()</pre>
+<p>This creates a model with three fields:</p>
+<ul><li>Task name</li><li>Deadline</li><li>Completion status</li></ul>
+<p>The model is connected to a PostgreSQL database table managed by Odoo.</p>
+<h2>4. The View: What Users See</h2>
+<p>The model stores data, but users need an interface to work with it.</p>
+<pre>&lt;record id=&quot;task_manager_view_list&quot; model=&quot;ir.ui.view&quot;&gt;
+    &lt;field name=&quot;name&quot;&gt;task.manager.list&lt;/field&gt;
+    &lt;field name=&quot;model&quot;&gt;task.manager&lt;/field&gt;
+    &lt;field name=&quot;arch&quot; type=&quot;xml&quot;&gt;
+        &lt;list&gt;
+            &lt;field name=&quot;name&quot;/&gt;
+            &lt;field name=&quot;deadline&quot;/&gt;
+            &lt;field name=&quot;is_completed&quot;/&gt;
+        &lt;/list&gt;
+    &lt;/field&gt;
+&lt;/record&gt;</pre>
+<p>The view tells Odoo which fields to display and how to arrange them.</p>
+<p>A simple way to remember it:</p>
+<blockquote><p>Model = data</p><p>View = appearance</p></blockquote>
+<h2>5. Security: Who Can Use It?</h2>
+<p>Creating a model is not enough. Users also need permission to access it.</p>
+<pre>id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_task_manager,task.manager,model_task_manager,base.group_user,1,1,1,1</pre>
+<p>The four final values control:</p>
+<ul><li>Read</li><li>Update</li><li>Create</li><li>Delete</li></ul>
+<p>Here, 1 means allowed and 0 means denied.</p>
+<h2>6. How Everything Connects</h2>
+<p>When Odoo installs the module, it:</p>
+<ol><li>Reads the manifest</li><li>Imports the Python models</li><li>Creates or updates database structures</li><li>Loads security permissions</li><li>Loads views, actions and menus</li><li>Makes the feature available to users</li></ol>
+<p>The full flow is:</p>
+<p><img src="/assets/img/blog/453-chatgpt-image-aug-21-2026-09_33_12-am.webp" alt="internal" loading="lazy"></p>
+<pre>Manifest → Model → Security → View → User</pre>
+<h2>Mini Challenge</h2>
+<p>Before checking the answers, try these:</p>
+<p><strong>1. Where would you add a new field?</strong></p>
+<p>Inside the Python model.</p>
+<p><strong>2. Where would you display that field?</strong></p>
+<p>Inside the XML view.</p>
+<p><strong>3. Where would you provide user access?</strong></p>
+<p>Inside the security files.</p>
+<p><strong>4. Where would you register the XML file?</strong></p>
+<p>Inside <a href="https://__manifest__.py">__manifest__.py</a>.</p>
+<p><img src="/assets/img/blog/455-chatgpt-image-aug-21-2026-09_36_23-am.webp" alt="module overview" loading="lazy"></p>
+<h2>Final Thought</h2>
+<p>An Odoo module is not a single Python file. It is a collection of connected components:</p>
+<ul><li>Models manage data and logic</li><li>Views create the interface</li><li>Security controls access</li><li>The manifest brings everything together</li></ul>
+<p>Once you understand this connection, Odoo development becomes much easier.</p>
+<p><strong>Next step:</strong> Build this Task Manager module yourself and add a priority field with Low, Medium, and High options.</p>

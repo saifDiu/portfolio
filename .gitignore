@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- portfolio ---
+credentials/
+template/
+_site/
+.DS_Store
